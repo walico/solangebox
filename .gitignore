@@ -1,6 +1,11 @@
 /database/*.sqlite
 /database/*.sqlite-wal
 /database/*.sqlite-shm
+/storage/**/*.sqlite
+/storage/**/*.sqlite-wal
+/storage/**/*.sqlite-shm
+*.sqlite-wal
+*.sqlite-shm
 /public/uploads/products/*
 !/public/uploads/products/*.svg
 .DS_Store
