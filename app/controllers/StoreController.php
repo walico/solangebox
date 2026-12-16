@@ -4,52 +4,43 @@ declare(strict_types=1);
 
 final class StoreController
 {
+    public function __construct()
+    {
+        Storefront::prime();
+    }
+
     public function home(): void
     {
-        $products = ProductService::paginate(['status' => 'active', 'sort' => 'newest']);
-        $roots = [];
-        foreach (ProductService::categories() as $category) {
-            $roots[(int) $category['id']] = $category;
-        }
-        foreach ($products as &$product) {
-            $current = $roots[(int) $product['category_id']] ?? null;
-            while ($current && !empty($current['parent_id']) && isset($roots[(int) $current['parent_id']])) {
-                $current = $roots[(int) $current['parent_id']];
-            }
-            $product['filter'] = $current['slug'] ?? $product['category_slug'];
-        }
-        unset($product);
+        $result = ApiClient::get('/api/products', ['home' => 1]);
+        $data = $result['data'];
 
         layout('store', 'store/home', [
             'title' => setting('shop_name', 'Kaleki'),
             'hero' => true,
-            'categories' => ProductService::categoryRoots(),
-            'products' => $products,
+            'categories' => $data['categories'] ?? [],
+            'products' => $data['products'] ?? [],
             'posts' => array_slice($this->blogPosts(), 0, 2),
         ]);
     }
 
     public function shop(): void
     {
-        $state = $this->catalogState();
-        $onSale = !empty($_GET['sale']);
-        if ($onSale) {
-            $state['filters']['on_sale'] = true;
-        }
+        $result = ApiClient::get('/api/products', $_GET);
+        $data = $result['data'];
+        $onSale = !empty($data['on_sale']);
 
         layout('store', 'store/shop', [
             'title' => $onSale ? 'Sale' : 'Shop',
-            'products' => ProductService::paginate($state['filters']),
             'on_sale' => $onSale,
             'crumb' => $onSale ? 'Sale' : 'Products',
-        ] + $state);
+        ] + $data);
     }
 
     public function collections(): void
     {
         layout('store', 'store/collections', [
             'title' => 'Collections',
-            'categories' => ProductService::categoryRoots(),
+            'categories' => Storefront::categories(),
         ]);
     }
 
@@ -186,118 +177,53 @@ final class StoreController
 
     public function search(): void
     {
-        $q = trim((string) ($_GET['q'] ?? ''));
-        $products = $q !== ''
-            ? ProductService::paginate(['status' => 'active', 'q' => $q, 'sort' => $_GET['sort'] ?? 'newest'])
-            : [];
+        $query = $_GET;
+        $query['q'] = trim((string) ($_GET['q'] ?? ''));
+        $result = ApiClient::get('/api/products', $query);
+        $data = $result['data'];
 
         layout('store', 'store/search', [
-            'title' => $q !== '' ? 'Search: ' . $q : 'Search',
-            'q' => $q,
-            'products' => $products,
+            'title' => $query['q'] !== '' ? 'Search: ' . $query['q'] : 'Search',
+            'q' => $query['q'],
+            'products' => $data['products'] ?? [],
             'sort' => $_GET['sort'] ?? 'newest',
         ]);
     }
 
     public function category(string $slug): void
     {
-        $category = ProductService::categoryBySlug($slug);
-        if (!$category) {
+        $result = ApiClient::get('/api/categories/' . rawurlencode($slug), $_GET);
+        if ($result['status'] === 404) {
             http_response_code(404);
             layout('store', 'store/404', ['title' => 'Category not found']);
             return;
         }
 
-        $state = $this->catalogState($slug);
-
+        $data = $result['data'];
+        $category = $data['category'] ?? [];
         layout('store', 'store/category', [
-            'title' => $category['name'],
-            'category' => $category,
-            'products' => ProductService::paginate($state['filters']),
-            'crumb' => $category['name'],
-        ] + $state);
-    }
-
-    /** @return array<string, mixed> */
-    private function catalogState(?string $forcedSlug = null): array
-    {
-        $sorts = ['newest', 'price_asc', 'price_desc', 'name', 'name_desc'];
-        $sort = (string) ($_GET['sort'] ?? 'name');
-        if (!in_array($sort, $sorts, true)) {
-            $sort = 'name';
-        }
-
-        $bounds = ProductService::priceBounds();
-        $ceil = max(0, (int) $bounds['max']);
-        $min = array_key_exists('min', $_GET) ? max(0, (int) $_GET['min']) : 0;
-        $max = array_key_exists('max', $_GET) ? max(0, (int) $_GET['max']) : $ceil;
-        if ($max < $min) {
-            $max = $min;
-        }
-
-        $slugs = $_GET['category'] ?? [];
-        if (!is_array($slugs)) {
-            $slugs = [$slugs];
-        }
-        $slugs = array_values(array_unique(array_filter(array_map(
-            static fn ($slug) => trim((string) $slug),
-            $slugs
-        ))));
-        if ($slugs === [] && $forcedSlug) {
-            $slugs = [$forcedSlug];
-        }
-
-        $ids = [];
-        foreach ($slugs as $slug) {
-            $category = ProductService::categoryBySlug($slug);
-            if ($category) {
-                $ids = array_merge($ids, ProductService::categoryDescendantIds((int) $category['id']));
-            }
-        }
-
-        $filters = [
-            'status' => 'active',
-            'sort' => $sort,
-            'in_stock' => !empty($_GET['in_stock']),
-        ];
-        $ids = array_values(array_unique($ids));
-        if ($ids !== []) {
-            $filters['category_ids'] = $ids;
-        }
-        if ($min > 0) {
-            $filters['min_price'] = $min;
-        }
-        if ($ceil > 0 && $max < $ceil) {
-            $filters['max_price'] = $max;
-        }
-
-        return [
-            'filters' => $filters,
-            'sort' => $sort,
-            'in_stock' => !empty($_GET['in_stock']),
-            'min_price' => $min,
-            'max_price' => $max,
-            'price_ceil' => $ceil,
-            'selected_categories' => $slugs,
-            'category_counts' => ProductService::categoryProductCounts(),
-        ];
+            'title' => (string) ($category['name'] ?? 'Category'),
+            'crumb' => (string) ($category['name'] ?? 'Category'),
+        ] + $data);
     }
 
     public function product(string $slug): void
     {
-        $product = ProductService::findBySlug($slug);
-        if (!$product || $product['status'] !== 'active') {
+        $result = ApiClient::get('/api/products/' . rawurlencode($slug));
+        if ($result['status'] === 404) {
             http_response_code(404);
             layout('store', 'store/404', ['title' => 'Product not found']);
             return;
         }
 
+        $data = $result['data'];
+        $product = $data['product'] ?? [];
         layout('store', 'store/product', [
-            'title' => $product['name'],
+            'title' => (string) ($product['name'] ?? 'Product'),
             'product' => $product,
-            'images' => ProductService::images((int) $product['id']),
-            'variants' => ProductService::variants((int) $product['id']),
-            'specs' => ProductService::specs((int) $product['id']),
+            'images' => $data['images'] ?? [],
+            'variants' => $data['variants'] ?? [],
+            'specs' => $data['specs'] ?? [],
         ]);
     }
 }

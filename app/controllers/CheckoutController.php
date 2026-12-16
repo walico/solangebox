@@ -4,17 +4,23 @@ declare(strict_types=1);
 
 final class CheckoutController
 {
+    public function __construct()
+    {
+        Storefront::prime();
+    }
+
     public function show(): void
     {
-        if (Cart::isEmpty()) {
+        $cart = $this->cart();
+        if ($cart['items'] === []) {
             flash('error', 'Your cart is empty.');
             redirect('cart');
         }
 
         layout('store', 'store/checkout', [
             'title' => 'Checkout',
-            'items' => Cart::items(),
-            'total' => Cart::total(),
+            'items' => $cart['items'],
+            'total' => $cart['total'],
         ]);
     }
 
@@ -22,7 +28,8 @@ final class CheckoutController
     {
         Csrf::verify();
 
-        if (Cart::isEmpty()) {
+        $cart = $this->cart();
+        if ($cart['items'] === []) {
             flash('error', 'Your cart is empty.');
             redirect('cart');
         }
@@ -56,21 +63,32 @@ final class CheckoutController
             redirect('checkout');
         }
 
-        $items = Cart::items();
-        $total = Cart::total();
-        $order = Order::createFromCart($customer, $items, $total);
-        Cart::clear();
-        clear_old();
+        $lines = [];
+        foreach ($cart['items'] as $item) {
+            $lines[] = [
+                'product_id' => (int) ($item['product']['id'] ?? 0),
+                'variant_id' => $item['variant']['id'] ?? null,
+                'qty' => (int) ($item['qty'] ?? 1),
+            ];
+        }
 
-        $payUrl = payment_gateway()->createCheckout($order);
+        $result = ApiClient::post('/api/orders', $customer + ['items' => $lines]);
+        if ($result['status'] >= 400) {
+            remember_old($customer);
+            flash('error', (string) ($result['data']['error'] ?? 'The order could not be placed.'));
+            redirect('checkout');
+        }
+
+        clear_old();
+        $payUrl = (string) ($result['data']['payment_url'] ?? '');
         header('Location: ' . $payUrl, true, 302);
         exit;
     }
 
     public function sandbox(string $token): void
     {
-        $order = Order::findByToken($token);
-        if (!$order) {
+        $result = ApiClient::get('/api/orders/' . rawurlencode($token));
+        if ($result['status'] === 404) {
             http_response_code(404);
             layout('store', 'store/404', ['title' => 'Payment not found']);
             return;
@@ -78,37 +96,51 @@ final class CheckoutController
 
         layout('store', 'payments/sandbox', [
             'title' => 'Pay for order',
-            'order' => $order,
-            'items' => Order::items((int) $order['id']),
+            'order' => $result['data']['order'] ?? [],
+            'items' => $result['data']['items'] ?? [],
         ]);
     }
 
     public function sandboxReturn(): void
     {
         Csrf::verify();
-        $result = payment_gateway()->handleReturn();
-        $order = $result['order'];
-        if ($result['ok']) {
+        $result = ApiClient::post('/api/payments/sandbox', [
+            'token' => (string) ($_POST['token'] ?? ''),
+            'result' => (string) ($_POST['result'] ?? ''),
+        ]);
+        $order = $result['data']['order'] ?? [];
+        if (!empty($result['data']['ok'])) {
             flash('success', 'Payment received. Thank you.');
         } else {
-            flash('error', 'Payment was not completed. You can try again from this page.');
+            flash('error', (string) ($result['data']['error'] ?? 'Payment was not completed. You can try again from this page.'));
         }
-        redirect('order/' . $order['token']);
+        redirect('order/' . ($order['token'] ?? ''));
     }
 
     public function confirmation(string $token): void
     {
-        $order = Order::findByToken($token);
-        if (!$order) {
+        $result = ApiClient::get('/api/orders/' . rawurlencode($token));
+        if ($result['status'] === 404) {
             http_response_code(404);
             layout('store', 'store/404', ['title' => 'Order not found']);
             return;
         }
 
+        $order = $result['data']['order'] ?? [];
         layout('store', 'store/order', [
-            'title' => 'Order ' . $order['token'],
+            'title' => 'Order ' . ($order['token'] ?? ''),
             'order' => $order,
-            'items' => Order::items((int) $order['id']),
+            'items' => $result['data']['items'] ?? [],
         ]);
+    }
+
+    /** @return array{items:list<array<string, mixed>>, total:int} */
+    private function cart(): array
+    {
+        $result = ApiClient::get('/api/cart');
+        return [
+            'items' => is_array($result['data']['items'] ?? null) ? $result['data']['items'] : [],
+            'total' => (int) ($result['data']['total'] ?? 0),
+        ];
     }
 }

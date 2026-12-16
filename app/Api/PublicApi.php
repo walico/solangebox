@@ -125,7 +125,7 @@ final class PublicApi
 
         $variants = ProductService::variants($productId);
         if ($variants && !$variantId) {
-            json_response(['error' => 'Please choose an option.'], 422);
+            json_response(['error' => 'Please choose an option.', 'slug' => $product['slug']], 422);
         }
         if ($variantId) {
             $variant = ProductService::findVariant($variantId);
@@ -211,6 +211,7 @@ final class PublicApi
         }
 
         $paymentUrl = payment_gateway()->createCheckout($order);
+        Cart::clear();
         json_response([
             'order' => $this->publicOrder($order),
             'items' => $order['items'] ?? [],

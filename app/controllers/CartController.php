@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 final class CartController
 {
+    public function __construct()
+    {
+        Storefront::prime();
+    }
+
     public function show(): void
     {
+        $cart = $this->cart();
         layout('store', 'store/cart', [
             'title' => 'Cart',
-            'items' => Cart::items(),
-            'total' => Cart::total(),
+            'items' => $cart['items'],
+            'total' => $cart['total'],
         ]);
     }
 
@@ -20,20 +26,28 @@ final class CartController
         $variantId = ($_POST['variant_id'] ?? '') !== '' ? (int) $_POST['variant_id'] : null;
         $qty = max(1, (int) ($_POST['qty'] ?? 1));
 
-        $product = ProductService::find($productId);
-        if (!$product || $product['status'] !== 'active') {
-            flash('error', 'That product is no longer available.');
+        $result = ApiClient::post('/api/cart', [
+            'product_id' => $productId,
+            'variant_id' => $variantId,
+            'qty' => $qty,
+        ]);
+        if ($result['status'] === 422 && !empty($result['data']['slug'])) {
+            flash('error', (string) ($result['data']['error'] ?? 'Please choose an option.'));
+            redirect('product/' . $result['data']['slug']);
+        }
+        if ($result['status'] >= 400) {
+            flash('error', (string) ($result['data']['error'] ?? 'That product is no longer available.'));
             redirect('cart');
         }
 
-        $variants = ProductService::variants($productId);
-        if ($variants && !$variantId) {
-            flash('error', 'Please choose an option.');
-            redirect('product/' . $product['slug']);
+        $name = 'Item';
+        foreach ($result['data']['items'] ?? [] as $item) {
+            if ((int) ($item['product']['id'] ?? 0) === $productId) {
+                $name = (string) $item['product']['name'];
+                break;
+            }
         }
-
-        Cart::add($productId, $variantId, $qty);
-        flash('success', $product['name'] . ' has been added to your cart.');
+        flash('success', $name . ' has been added to your cart.');
         redirect('cart');
     }
 
@@ -41,11 +55,9 @@ final class CartController
     {
         Csrf::verify();
         $qtys = $_POST['qty'] ?? [];
-        if (is_array($qtys)) {
-            foreach ($qtys as $key => $qty) {
-                Cart::update((string) $key, (int) $qty);
-            }
-        }
+        ApiClient::post('/api/cart/update', [
+            'qty' => is_array($qtys) ? $qtys : [],
+        ]);
         flash('success', 'Cart updated.');
         redirect('cart');
     }
@@ -53,8 +65,20 @@ final class CartController
     public function remove(): void
     {
         Csrf::verify();
-        Cart::remove((string) ($_POST['key'] ?? ''));
+        ApiClient::post('/api/cart/remove', [
+            'key' => (string) ($_POST['key'] ?? ''),
+        ]);
         flash('success', 'Item removed.');
         redirect('cart');
+    }
+
+    /** @return array{items:list<array<string, mixed>>, total:int} */
+    private function cart(): array
+    {
+        $result = ApiClient::get('/api/cart');
+        return [
+            'items' => is_array($result['data']['items'] ?? null) ? $result['data']['items'] : [],
+            'total' => (int) ($result['data']['total'] ?? 0),
+        ];
     }
 }

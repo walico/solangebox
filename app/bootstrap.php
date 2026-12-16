@@ -22,6 +22,8 @@ require APP_PATH . '/models/Setting.php';
 require APP_PATH . '/Services/ProductService.php';
 require APP_PATH . '/Services/OrderService.php';
 require APP_PATH . '/Api/PublicApi.php';
+require APP_PATH . '/Api/ApiClient.php';
+require APP_PATH . '/Api/Storefront.php';
 require APP_PATH . '/models/Order.php';
 require APP_PATH . '/models/Customer.php';
 require APP_PATH . '/payments/PaymentGateway.php';

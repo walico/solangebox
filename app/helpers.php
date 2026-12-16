@@ -75,6 +75,10 @@ function config(string $key, mixed $default = null): mixed
 
 function setting(string $key, mixed $default = null): mixed
 {
+    if (isset($GLOBALS['settings_override']) && is_array($GLOBALS['settings_override'])) {
+        return $GLOBALS['settings_override'][$key] ?? $default;
+    }
+
     static $cache = null;
     if ($cache === null) {
         $cache = [];
