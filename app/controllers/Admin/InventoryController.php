@@ -15,9 +15,9 @@ final class AdminInventoryController
             $filters['low_threshold'] = $threshold;
         }
 
-        $products = Product::catalog($filters);
+        $products = ProductService::catalog($filters);
         foreach ($products as &$product) {
-            $product['variants'] = Product::variants((int) $product['id']);
+            $product['variants'] = ProductService::variants((int) $product['id']);
         }
         unset($product);
 
@@ -27,10 +27,10 @@ final class AdminInventoryController
             'stock' => $stock,
             'threshold' => $threshold,
             'counts' => [
-                'all' => Product::count(),
-                'low' => Product::count(['stock' => 'low', 'low_threshold' => $threshold]),
-                'out' => Product::count(['stock' => 'out']),
-                'watch' => Product::count(['stock' => 'watch', 'low_threshold' => $threshold]),
+                'all' => ProductService::count(),
+                'low' => ProductService::count(['stock' => 'low', 'low_threshold' => $threshold]),
+                'out' => ProductService::count(['stock' => 'out']),
+                'watch' => ProductService::count(['stock' => 'watch', 'low_threshold' => $threshold]),
             ],
         ]);
     }
@@ -41,7 +41,7 @@ final class AdminInventoryController
         Csrf::verify();
         $stocks = $_POST['stock'] ?? [];
         $variantStocks = $_POST['variant_stock'] ?? [];
-        Product::saveInventory(is_array($stocks) ? $stocks : [], is_array($variantStocks) ? $variantStocks : []);
+        ProductService::saveInventory(is_array($stocks) ? $stocks : [], is_array($variantStocks) ? $variantStocks : []);
         flash('success', 'Stock levels saved.');
         $stock = $this->stockFilter((string) ($_POST['return_stock'] ?? ''));
         redirect('admin/inventory' . ($stock !== '' ? '?stock=' . $stock : ''));

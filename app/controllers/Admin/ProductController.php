@@ -26,7 +26,7 @@ final class AdminProductController
 
         layout('admin', 'admin/products/index', [
             'title' => 'Products',
-            'products' => Product::paginate($filters),
+            'products' => ProductService::paginate($filters),
             'q' => $q,
             'status' => $status,
             'stock' => $stock,
@@ -40,7 +40,7 @@ final class AdminProductController
         layout('admin', 'admin/products/form', [
             'title' => 'Add product',
             'product' => null,
-            'categories' => Category::all(),
+            'categories' => ProductService::categories(),
             'images' => [],
             'variants' => [],
             'specs' => [],
@@ -52,10 +52,10 @@ final class AdminProductController
         Auth::requireLogin();
         Csrf::verify();
         $data = $this->payload();
-        $data['slug'] = Product::uniqueSlug($data['slug'] ?: $data['name']);
+        $data['slug'] = ProductService::uniqueSlug($data['slug'] ?: $data['name']);
 
         try {
-            $id = Product::create($data);
+            $id = ProductService::create($data);
             $this->saveRelated($id);
             flash('success', 'Product added.');
             redirect('admin/products/' . $id . '/edit');
@@ -69,7 +69,7 @@ final class AdminProductController
     public function edit(string $id): void
     {
         Auth::requireLogin();
-        $product = Product::find((int) $id);
+        $product = ProductService::find((int) $id);
         if (!$product) {
             http_response_code(404);
             layout('admin', 'admin/404', ['title' => 'Not found']);
@@ -78,10 +78,10 @@ final class AdminProductController
         layout('admin', 'admin/products/form', [
             'title' => 'Edit product',
             'product' => $product,
-            'categories' => Category::all(),
-            'images' => Product::images((int) $product['id']),
-            'variants' => Product::variants((int) $product['id']),
-            'specs' => Product::specs((int) $product['id']),
+            'categories' => ProductService::categories(),
+            'images' => ProductService::images((int) $product['id']),
+            'variants' => ProductService::variants((int) $product['id']),
+            'specs' => ProductService::specs((int) $product['id']),
         ]);
     }
 
@@ -89,16 +89,16 @@ final class AdminProductController
     {
         Auth::requireLogin();
         Csrf::verify();
-        $product = Product::find((int) $id);
+        $product = ProductService::find((int) $id);
         if (!$product) {
             redirect('admin/products');
         }
 
         $data = $this->payload();
-        $data['slug'] = Product::uniqueSlug($data['slug'] ?: $data['name'], (int) $id);
+        $data['slug'] = ProductService::uniqueSlug($data['slug'] ?: $data['name'], (int) $id);
 
         try {
-            Product::update((int) $id, $data);
+            ProductService::update((int) $id, $data);
             $this->saveRelated((int) $id);
             flash('success', 'Product saved.');
         } catch (Throwable $e) {
@@ -111,7 +111,7 @@ final class AdminProductController
     {
         Auth::requireLogin();
         Csrf::verify();
-        Product::delete((int) $id);
+        ProductService::delete((int) $id);
         flash('success', 'Product deleted.');
         redirect('admin/products');
     }
@@ -121,7 +121,7 @@ final class AdminProductController
         Auth::requireLogin();
         Csrf::verify();
         $imageId = (int) ($_POST['image_id'] ?? 0);
-        Product::deleteImage($imageId, (int) $id);
+        ProductService::deleteImage($imageId, (int) $id);
         flash('success', 'Image removed.');
         redirect('admin/products/' . $id . '/edit');
     }
@@ -145,10 +145,10 @@ final class AdminProductController
         if (!empty($_FILES['images'])) {
             $paths = Upload::products($_FILES['images']);
             if ($paths) {
-                Product::addImages($id, $paths);
+                ProductService::addImages($id, $paths);
             }
         }
-        Product::syncVariants($id, $_POST['variants'] ?? []);
-        Product::syncSpecs($id, $_POST['specs'] ?? []);
+        ProductService::syncVariants($id, $_POST['variants'] ?? []);
+        ProductService::syncSpecs($id, $_POST['specs'] ?? []);
     }
 }

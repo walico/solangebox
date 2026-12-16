@@ -10,7 +10,7 @@ final class Cart
         $items = [];
 
         foreach ($raw as $key => $row) {
-            $product = Product::find((int) $row['product_id']);
+            $product = ProductService::find((int) $row['product_id']);
             if (!$product || $product['status'] !== 'active') {
                 unset($_SESSION['cart'][$key]);
                 continue;
@@ -18,7 +18,7 @@ final class Cart
 
             $variant = null;
             if (!empty($row['variant_id'])) {
-                $variant = Product::findVariant((int) $row['variant_id']);
+                $variant = ProductService::findVariant((int) $row['variant_id']);
                 if (!$variant || (int) $variant['product_id'] !== (int) $product['id']) {
                     unset($_SESSION['cart'][$key]);
                     continue;
@@ -27,7 +27,7 @@ final class Cart
 
             $unit = product_price($product, $variant);
             $qty = max(1, (int) $row['qty']);
-            $images = Product::images((int) $product['id']);
+            $images = ProductService::images((int) $product['id']);
 
             $items[] = [
                 'key' => $key,

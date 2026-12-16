@@ -6,9 +6,9 @@ final class StoreController
 {
     public function home(): void
     {
-        $products = Product::paginate(['status' => 'active', 'sort' => 'newest']);
+        $products = ProductService::paginate(['status' => 'active', 'sort' => 'newest']);
         $roots = [];
-        foreach (Category::all() as $category) {
+        foreach (ProductService::categories() as $category) {
             $roots[(int) $category['id']] = $category;
         }
         foreach ($products as &$product) {
@@ -23,7 +23,7 @@ final class StoreController
         layout('store', 'store/home', [
             'title' => setting('shop_name', 'Kaleki'),
             'hero' => true,
-            'categories' => Category::roots(),
+            'categories' => ProductService::categoryRoots(),
             'products' => $products,
             'posts' => array_slice($this->blogPosts(), 0, 2),
         ]);
@@ -39,7 +39,7 @@ final class StoreController
 
         layout('store', 'store/shop', [
             'title' => $onSale ? 'Sale' : 'Shop',
-            'products' => Product::paginate($state['filters']),
+            'products' => ProductService::paginate($state['filters']),
             'on_sale' => $onSale,
             'crumb' => $onSale ? 'Sale' : 'Products',
         ] + $state);
@@ -49,7 +49,7 @@ final class StoreController
     {
         layout('store', 'store/collections', [
             'title' => 'Collections',
-            'categories' => Category::roots(),
+            'categories' => ProductService::categoryRoots(),
         ]);
     }
 
@@ -188,7 +188,7 @@ final class StoreController
     {
         $q = trim((string) ($_GET['q'] ?? ''));
         $products = $q !== ''
-            ? Product::paginate(['status' => 'active', 'q' => $q, 'sort' => $_GET['sort'] ?? 'newest'])
+            ? ProductService::paginate(['status' => 'active', 'q' => $q, 'sort' => $_GET['sort'] ?? 'newest'])
             : [];
 
         layout('store', 'store/search', [
@@ -201,7 +201,7 @@ final class StoreController
 
     public function category(string $slug): void
     {
-        $category = Category::findBySlug($slug);
+        $category = ProductService::categoryBySlug($slug);
         if (!$category) {
             http_response_code(404);
             layout('store', 'store/404', ['title' => 'Category not found']);
@@ -213,7 +213,7 @@ final class StoreController
         layout('store', 'store/category', [
             'title' => $category['name'],
             'category' => $category,
-            'products' => Product::paginate($state['filters']),
+            'products' => ProductService::paginate($state['filters']),
             'crumb' => $category['name'],
         ] + $state);
     }
@@ -227,7 +227,7 @@ final class StoreController
             $sort = 'name';
         }
 
-        $bounds = Product::priceBounds();
+        $bounds = ProductService::priceBounds();
         $ceil = max(0, (int) $bounds['max']);
         $min = array_key_exists('min', $_GET) ? max(0, (int) $_GET['min']) : 0;
         $max = array_key_exists('max', $_GET) ? max(0, (int) $_GET['max']) : $ceil;
@@ -249,9 +249,9 @@ final class StoreController
 
         $ids = [];
         foreach ($slugs as $slug) {
-            $category = Category::findBySlug($slug);
+            $category = ProductService::categoryBySlug($slug);
             if ($category) {
-                $ids = array_merge($ids, Category::descendantIds((int) $category['id']));
+                $ids = array_merge($ids, ProductService::categoryDescendantIds((int) $category['id']));
             }
         }
 
@@ -279,13 +279,13 @@ final class StoreController
             'max_price' => $max,
             'price_ceil' => $ceil,
             'selected_categories' => $slugs,
-            'category_counts' => Category::productCounts(),
+            'category_counts' => ProductService::categoryProductCounts(),
         ];
     }
 
     public function product(string $slug): void
     {
-        $product = Product::findBySlug($slug);
+        $product = ProductService::findBySlug($slug);
         if (!$product || $product['status'] !== 'active') {
             http_response_code(404);
             layout('store', 'store/404', ['title' => 'Product not found']);
@@ -295,9 +295,9 @@ final class StoreController
         layout('store', 'store/product', [
             'title' => $product['name'],
             'product' => $product,
-            'images' => Product::images((int) $product['id']),
-            'variants' => Product::variants((int) $product['id']),
-            'specs' => Product::specs((int) $product['id']),
+            'images' => ProductService::images((int) $product['id']),
+            'variants' => ProductService::variants((int) $product['id']),
+            'specs' => ProductService::specs((int) $product['id']),
         ]);
     }
 }

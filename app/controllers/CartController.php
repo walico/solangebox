@@ -20,13 +20,13 @@ final class CartController
         $variantId = ($_POST['variant_id'] ?? '') !== '' ? (int) $_POST['variant_id'] : null;
         $qty = max(1, (int) ($_POST['qty'] ?? 1));
 
-        $product = Product::find($productId);
+        $product = ProductService::find($productId);
         if (!$product || $product['status'] !== 'active') {
             flash('error', 'That product is no longer available.');
             redirect('cart');
         }
 
-        $variants = Product::variants($productId);
+        $variants = ProductService::variants($productId);
         if ($variants && !$variantId) {
             flash('error', 'Please choose an option.');
             redirect('product/' . $product['slug']);

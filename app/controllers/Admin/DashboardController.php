@@ -8,14 +8,14 @@ final class AdminDashboardController
     {
         Auth::requireLogin();
         $threshold = low_stock_threshold();
-        $low = Product::needingStock($threshold, 1);
-        $spotlight = $low ? Product::find((int) $low[0]['id']) : null;
+        $low = ProductService::needingStock($threshold, 1);
+        $spotlight = $low ? ProductService::find((int) $low[0]['id']) : null;
         if (!$spotlight) {
-            $latest = Product::latest(1);
+            $latest = ProductService::latest(1);
             $spotlight = $latest[0] ?? null;
         }
         if ($spotlight && empty($spotlight['images'])) {
-            $spotlight['images'] = Product::images((int) $spotlight['id']);
+            $spotlight['images'] = ProductService::images((int) $spotlight['id']);
         }
         layout('admin', 'admin/dashboard', [
             'title' => 'Dashboard',
@@ -23,10 +23,10 @@ final class AdminDashboardController
             'revenue' => Order::revenue(),
             'failed_payments' => Order::countPayment('failed'),
             'customer_count' => Customer::count(),
-            'active_count' => Product::count(['status' => 'active']),
-            'hidden_count' => Product::count(['status' => 'hidden']),
-            'watch_count' => Product::count(['stock' => 'watch', 'low_threshold' => $threshold]),
-            'category_count' => count(Category::all()),
+            'active_count' => ProductService::count(['status' => 'active']),
+            'hidden_count' => ProductService::count(['status' => 'hidden']),
+            'watch_count' => ProductService::count(['stock' => 'watch', 'low_threshold' => $threshold]),
+            'category_count' => count(ProductService::categories()),
             'recent_orders' => Order::all(['limit' => 5]),
             'spotlight' => $spotlight,
         ]);

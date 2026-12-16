@@ -1,7 +1,7 @@
 <?php
 $shop = setting('shop_name', 'Kaleki');
 $tagline = setting('tagline', 'Start your list with what\'s on the shelf.');
-$categories = $categories ?? Category::roots();
+$categories = $categories ?? ProductService::categoryRoots();
 $success = flash('success');
 $error = flash('error');
 $returnPath = ltrim(current_path(), '/');

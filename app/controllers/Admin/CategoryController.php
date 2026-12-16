@@ -9,8 +9,8 @@ final class AdminCategoryController
         Auth::requireLogin();
         layout('admin', 'admin/categories/index', [
             'title' => 'Categories',
-            'categories' => Category::all(),
-            'parents' => Category::roots(),
+            'categories' => ProductService::categories(),
+            'parents' => ProductService::categoryRoots(),
         ]);
     }
 
@@ -23,9 +23,9 @@ final class AdminCategoryController
             flash('error', 'Category name is required.');
             redirect('admin/categories');
         }
-        Category::create([
+        ProductService::createCategory([
             'name' => $name,
-            'slug' => Category::uniqueSlug((string) ($_POST['slug'] ?: $name)),
+            'slug' => ProductService::uniqueCategorySlug((string) ($_POST['slug'] ?: $name)),
             'parent_id' => ($_POST['parent_id'] ?? '') !== '' ? (int) $_POST['parent_id'] : null,
             'sort_order' => (int) ($_POST['sort_order'] ?? 0),
         ]);
@@ -37,7 +37,7 @@ final class AdminCategoryController
     {
         Auth::requireLogin();
         Csrf::verify();
-        $category = Category::find((int) $id);
+        $category = ProductService::category((int) $id);
         if (!$category) {
             redirect('admin/categories');
         }
@@ -46,9 +46,9 @@ final class AdminCategoryController
         if ($parentId === (int) $id) {
             $parentId = null;
         }
-        Category::update((int) $id, [
+        ProductService::updateCategory((int) $id, [
             'name' => $name,
-            'slug' => Category::uniqueSlug((string) ($_POST['slug'] ?: $name), (int) $id),
+            'slug' => ProductService::uniqueCategorySlug((string) ($_POST['slug'] ?: $name), (int) $id),
             'parent_id' => $parentId,
             'sort_order' => (int) ($_POST['sort_order'] ?? 0),
         ]);
@@ -61,7 +61,7 @@ final class AdminCategoryController
         Auth::requireLogin();
         Csrf::verify();
         try {
-            Category::delete((int) $id);
+            ProductService::deleteCategory((int) $id);
             flash('success', 'Category deleted.');
         } catch (Throwable $e) {
             flash('error', $e->getMessage());
