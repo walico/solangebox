@@ -10,13 +10,14 @@ function db(): PDO
         return $pdo;
     }
 
-    $dir = ROOT_PATH . '/database';
-    if (!is_dir($dir)) {
-        mkdir($dir, 0755, true);
+    $dir = ROOT_PATH . '/storage/shops';
+    if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+        throw new RuntimeException('Could not create the shop database folder.');
     }
 
-    $path = $dir . '/solange.sqlite';
+    $path = $dir . '/' . Shop::current()['db_file'];
     $needsInstall = !file_exists($path) || filesize($path) === 0;
+    @chmod($dir, 0777);
 
     $pdo = new PDO('sqlite:' . $path, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -24,24 +25,39 @@ function db(): PDO
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
 
+    @chmod($path, 0666);
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA journal_mode = WAL');
 
     if ($needsInstall) {
-        install_database($pdo);
+        install_database($pdo, (string) Shop::current()['slug'] === 'solangebox');
     }
 
     return $pdo;
 }
 
-function install_database(PDO $pdo): void
+function install_database(PDO $pdo, bool $seedKaleki = true): void
 {
     $schema = file_get_contents(ROOT_PATH . '/schema.sql');
     if ($schema === false) {
         throw new RuntimeException('Unable to read schema.sql');
     }
     $pdo->exec($schema);
-    seed_database($pdo);
+    if ($seedKaleki) {
+        seed_database($pdo);
+        return;
+    }
+
+    $name = (string) (Shop::current()['name'] ?? 'Shop');
+    $stmt = $pdo->prepare('INSERT INTO settings (key, value) VALUES (:key, :value)');
+    foreach ([
+        'shop_name' => $name,
+        'currency' => 'MWK',
+        'currency_symbol' => 'MK',
+        'payment_mode' => 'sandbox',
+    ] as $key => $value) {
+        $stmt->execute(['key' => $key, 'value' => $value]);
+    }
 }
 
 function seed_database(PDO $pdo): void

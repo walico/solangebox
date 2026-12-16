@@ -49,6 +49,7 @@ final class Upload
             throw new RuntimeException('Please upload a JPEG, PNG, WEBP, or GIF image.');
         }
 
+        $folder = 'shops/' . Shop::slug() . '/' . trim($folder, '/');
         $dir = PUBLIC_PATH . '/uploads/' . $folder;
         if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
             throw new RuntimeException('Could not create the uploads folder.');

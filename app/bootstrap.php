@@ -10,6 +10,7 @@ $GLOBALS['app_config'] = require APP_PATH . '/config.php';
 date_default_timezone_set((string) ($GLOBALS['app_config']['timezone'] ?? 'UTC'));
 
 require APP_PATH . '/helpers.php';
+require APP_PATH . '/Core/Shop.php';
 require APP_PATH . '/db.php';
 require APP_PATH . '/Router.php';
 require APP_PATH . '/Csrf.php';
@@ -81,4 +82,5 @@ function request_path(): string
 }
 
 $GLOBALS['request_path'] = request_path();
+Shop::resolve();
 db();

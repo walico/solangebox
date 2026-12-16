@@ -6,7 +6,10 @@ final class Auth
 {
     public static function check(): bool
     {
-        return !empty($_SESSION['admin_id']);
+        if (empty($_SESSION['admin_id']) || !isset($_SESSION['admin_shop_id'])) {
+            return false;
+        }
+        return (int) $_SESSION['admin_shop_id'] === Shop::id();
     }
 
     public static function id(): ?int
@@ -30,12 +33,13 @@ final class Auth
         }
         session_regenerate_id(true);
         $_SESSION['admin_id'] = (int) $user['id'];
+        $_SESSION['admin_shop_id'] = Shop::id();
         return true;
     }
 
     public static function logout(): void
     {
-        unset($_SESSION['admin_id']);
+        unset($_SESSION['admin_id'], $_SESSION['admin_shop_id']);
         session_regenerate_id(true);
     }
 
