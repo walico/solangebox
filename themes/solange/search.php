@@ -27,7 +27,7 @@
         <?php else: ?>
             <div class="product-grid">
                 <?php foreach ($products as $product): ?>
-                    <?php require ROOT_PATH . '/app/views/partials/product-card.php'; ?>
+                    <?php require theme_path('partials/product-card'); ?>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>

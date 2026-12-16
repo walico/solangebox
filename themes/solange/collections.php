@@ -11,7 +11,7 @@
             <?php foreach ($categories as $category): ?>
                 <a class="cat-tile" href="<?= e(url('category/' . $category['slug'])) ?>">
                     <span class="cat-icon">
-                        <?php require ROOT_PATH . '/app/views/partials/category-icon.php'; ?>
+                        <?php require theme_path('partials/category-icon'); ?>
                     </span>
                     <span class="cat-name"><?= e($category['name']) ?></span>
                 </a>

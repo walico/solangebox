@@ -87,7 +87,7 @@ $returnPath = ltrim(current_path(), '/');
                     <?php if ($error): ?><div class="flash flash-err"><?= e($error) ?></div><?php endif; ?>
                 </div>
             <?php endif; ?>
-            <?php require ROOT_PATH . '/app/views/' . $content_template . '.php'; ?>
+            <?php require theme_path($content_template); ?>
         </main>
 
         <div class="site-end">

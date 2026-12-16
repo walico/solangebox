@@ -49,7 +49,7 @@
         <?php foreach ($categories as $category): ?>
             <a class="cat-tile" href="<?= e(url('category/' . $category['slug'])) ?>">
                 <span class="cat-icon">
-                    <?php require ROOT_PATH . '/app/views/partials/category-icon.php'; ?>
+                    <?php require theme_path('partials/category-icon'); ?>
                 </span>
                 <span class="cat-name"><?= e($category['name']) ?></span>
             </a>
@@ -95,7 +95,7 @@
     </div>
     <div class="product-grid">
         <?php foreach ($products as $product): ?>
-            <?php require ROOT_PATH . '/app/views/partials/product-card.php'; ?>
+            <?php require theme_path('partials/product-card'); ?>
         <?php endforeach; ?>
     </div>
     <p class="empty filter-empty" hidden>Nothing in this category yet.</p>

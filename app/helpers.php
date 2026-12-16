@@ -139,10 +139,40 @@ function is_active(string $path): bool
     return $current === $path || str_starts_with($current, rtrim($path, '/') . '/');
 }
 
+function active_theme(): string
+{
+    $theme = preg_replace('/[^a-z0-9_-]/i', '', (string) ($GLOBALS['shop']['theme'] ?? 'solange')) ?? '';
+    return $theme !== '' ? $theme : 'solange';
+}
+
+function is_admin_view(string $template): bool
+{
+    return $template === 'layouts/admin'
+        || $template === 'layouts/admin-auth'
+        || str_starts_with($template, 'admin/');
+}
+
+function theme_path(string $template): string
+{
+    $template = ltrim(str_replace('\\', '/', $template), '/');
+    if (str_contains($template, '..')) {
+        throw new RuntimeException('Invalid view: ' . $template);
+    }
+    if (str_starts_with($template, 'store/')) {
+        $template = substr($template, strlen('store/'));
+    }
+    if (str_ends_with($template, '.php')) {
+        $template = substr($template, 0, -4);
+    }
+    return ROOT_PATH . '/themes/' . active_theme() . '/' . $template . '.php';
+}
+
 function view(string $template, array $data = []): void
 {
     extract($data, EXTR_SKIP);
-    $file = ROOT_PATH . '/app/views/' . $template . '.php';
+    $file = is_admin_view($template)
+        ? ROOT_PATH . '/app/views/' . $template . '.php'
+        : theme_path($template);
     if (!is_file($file)) {
         throw new RuntimeException('View not found: ' . $template);
     }
