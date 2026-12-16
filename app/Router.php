@@ -45,6 +45,9 @@ final class Router
         }
 
         http_response_code(404);
+        if (str_starts_with($path, '/api')) {
+            json_response(['error' => 'Not found'], 404);
+        }
         if (str_starts_with($path, '/admin')) {
             layout('admin', 'admin/404', ['title' => 'Not found']);
             return;

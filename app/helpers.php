@@ -167,6 +167,26 @@ function theme_path(string $template): string
     return ROOT_PATH . '/themes/' . active_theme() . '/' . $template . '.php';
 }
 
+function json_response(array $data, int $status = 200): never
+{
+    http_response_code($status);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function api_body(): array
+{
+    $raw = file_get_contents('php://input');
+    if (is_string($raw) && trim($raw) !== '') {
+        $decoded = json_decode($raw, true);
+        if (is_array($decoded)) {
+            return $decoded;
+        }
+    }
+    return $_POST;
+}
+
 function view(string $template, array $data = []): void
 {
     extract($data, EXTR_SKIP);

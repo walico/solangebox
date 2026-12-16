@@ -20,6 +20,19 @@ $router->get('/search', [StoreController::class, 'search']);
 $router->get('/category/{slug}', [StoreController::class, 'category']);
 $router->get('/product/{slug}', [StoreController::class, 'product']);
 
+$router->get('/api/products', [PublicApi::class, 'products']);
+$router->get('/api/products/{slug}', [PublicApi::class, 'product']);
+$router->get('/api/categories', [PublicApi::class, 'categories']);
+$router->get('/api/categories/{slug}', [PublicApi::class, 'category']);
+$router->get('/api/settings', [PublicApi::class, 'settings']);
+$router->get('/api/cart', [PublicApi::class, 'cart']);
+$router->post('/api/cart', [PublicApi::class, 'addToCart']);
+$router->post('/api/cart/update', [PublicApi::class, 'updateCart']);
+$router->post('/api/cart/remove', [PublicApi::class, 'removeFromCart']);
+$router->post('/api/orders', [PublicApi::class, 'placeOrder']);
+$router->get('/api/orders/{token}', [PublicApi::class, 'order']);
+$router->post('/api/payments/sandbox', [PublicApi::class, 'sandboxPayment']);
+
 $router->get('/cart', [CartController::class, 'show']);
 $router->post('/cart/add', [CartController::class, 'add']);
 $router->post('/cart/update', [CartController::class, 'update']);
