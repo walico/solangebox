@@ -21,7 +21,7 @@ final class StoreController
         unset($product);
 
         layout('store', 'store/home', [
-            'title' => setting('shop_name', 'Solange Box'),
+            'title' => setting('shop_name', 'Kaleki'),
             'hero' => true,
             'categories' => Category::roots(),
             'products' => $products,
@@ -31,23 +31,18 @@ final class StoreController
 
     public function shop(): void
     {
-        $sort = (string) ($_GET['sort'] ?? 'newest');
-        $inStock = !empty($_GET['in_stock']);
+        $state = $this->catalogState();
         $onSale = !empty($_GET['sale']);
-        $products = Product::paginate([
-            'status' => 'active',
-            'sort' => $sort,
-            'in_stock' => $inStock,
-            'on_sale' => $onSale,
-        ]);
+        if ($onSale) {
+            $state['filters']['on_sale'] = true;
+        }
 
         layout('store', 'store/shop', [
             'title' => $onSale ? 'Sale' : 'Shop',
-            'products' => $products,
-            'sort' => $sort,
-            'in_stock' => $inStock,
+            'products' => Product::paginate($state['filters']),
             'on_sale' => $onSale,
-        ]);
+            'crumb' => $onSale ? 'Sale' : 'Products',
+        ] + $state);
     }
 
     public function collections(): void
@@ -102,7 +97,7 @@ final class StoreController
             $return = '';
         }
 
-        flash('success', 'You are on the list. Look out for 10% off your first order.');
+        flash('success', 'You are on the list. We will write when a new scent lands on the shelf.');
         redirect($return);
     }
 
@@ -125,26 +120,27 @@ final class StoreController
     {
         return [
             [
-                'slug' => 'quiet-pieces-for-everyday',
-                'title' => 'Quiet pieces for everyday wear',
-                'excerpt' => 'How we choose clothes, jewelry, and accessories that sit well together without trying too hard.',
+                'slug' => 'start-with-the-shelf',
+                'title' => 'Start with what’s on the shelf',
+                'excerpt' => 'Three Parfum by Kaleki bottles, 50ml, and a simple way to send the rest of your list.',
                 'date' => '12 Oct 2026',
-                'image' => asset('images/hero-rack.png'),
+                'image' => asset('images/kaleki-hero.jpg'),
                 'body' => [
-                    'Solange Box is built around pieces you can actually live in: clothes that hold their shape, jewelry with a quiet shine, and extras that do not shout.',
-                    'Each week we look for a smaller edit — not more product, just better ones. If it does not sit well with what is already in the box, it does not come in.',
-                    'Start with one considered piece and let the rest of the shop fill in around it.',
+                    'Kaleki is a shop for scents. The shelf opens with Valaya Exclusif, Grand Soir, and Le Male Elixir Absolu — each one Parfum by Kaleki, 50ml.',
+                    'If you already know the names you want, send the list on WhatsApp. We confirm what is in, then pack it.',
+                    'New bottles land in small groups so the shelf stays easy to read. Start with one, then add from there.',
                 ],
             ],
             [
-                'slug' => 'new-arrivals-in-the-box',
-                'title' => 'New arrivals in the box',
-                'excerpt' => 'A smaller edit of clothes and jewelry, just in. Shop the newest pieces before they leave the box.',
+                'slug' => 'how-to-send-your-list',
+                'title' => 'How to send your list',
+                'excerpt' => 'Write the scent, the size, and how many. We reply on WhatsApp with what we can pack.',
                 'date' => '4 Oct 2026',
-                'image' => asset('images/hero-rack.png'),
+                'image' => asset('images/kaleki-poster.jpg'),
                 'body' => [
-                    'New arrivals land in small groups so the shop stays easy to read. This drop leans into warm metal, washed linen, and compact electronics you will actually carry.',
-                    'If you are building a first order, start with a hoop, a blouse, or a bag — then add from there.',
+                    'A list is enough. Name the scent, say 50ml if that is the size you want, and tell us where it should go.',
+                    'You can also add a bottle to the cart on the site and pay online. WhatsApp is the faster path when the list is longer than what is pictured.',
+                    'Message ' . whatsapp_number() . ' and start with what’s already on the shelf.',
                 ],
             ],
         ];
@@ -212,22 +208,79 @@ final class StoreController
             return;
         }
 
-        $sort = (string) ($_GET['sort'] ?? 'newest');
-        $inStock = !empty($_GET['in_stock']);
-        $products = Product::paginate([
-            'status' => 'active',
-            'category_ids' => Category::descendantIds((int) $category['id']),
-            'sort' => $sort,
-            'in_stock' => $inStock,
-        ]);
+        $state = $this->catalogState($slug);
 
         layout('store', 'store/category', [
             'title' => $category['name'],
             'category' => $category,
-            'products' => $products,
+            'products' => Product::paginate($state['filters']),
+            'crumb' => $category['name'],
+        ] + $state);
+    }
+
+    /** @return array<string, mixed> */
+    private function catalogState(?string $forcedSlug = null): array
+    {
+        $sorts = ['newest', 'price_asc', 'price_desc', 'name', 'name_desc'];
+        $sort = (string) ($_GET['sort'] ?? 'name');
+        if (!in_array($sort, $sorts, true)) {
+            $sort = 'name';
+        }
+
+        $bounds = Product::priceBounds();
+        $ceil = max(0, (int) $bounds['max']);
+        $min = array_key_exists('min', $_GET) ? max(0, (int) $_GET['min']) : 0;
+        $max = array_key_exists('max', $_GET) ? max(0, (int) $_GET['max']) : $ceil;
+        if ($max < $min) {
+            $max = $min;
+        }
+
+        $slugs = $_GET['category'] ?? [];
+        if (!is_array($slugs)) {
+            $slugs = [$slugs];
+        }
+        $slugs = array_values(array_unique(array_filter(array_map(
+            static fn ($slug) => trim((string) $slug),
+            $slugs
+        ))));
+        if ($slugs === [] && $forcedSlug) {
+            $slugs = [$forcedSlug];
+        }
+
+        $ids = [];
+        foreach ($slugs as $slug) {
+            $category = Category::findBySlug($slug);
+            if ($category) {
+                $ids = array_merge($ids, Category::descendantIds((int) $category['id']));
+            }
+        }
+
+        $filters = [
+            'status' => 'active',
             'sort' => $sort,
-            'in_stock' => $inStock,
-        ]);
+            'in_stock' => !empty($_GET['in_stock']),
+        ];
+        $ids = array_values(array_unique($ids));
+        if ($ids !== []) {
+            $filters['category_ids'] = $ids;
+        }
+        if ($min > 0) {
+            $filters['min_price'] = $min;
+        }
+        if ($ceil > 0 && $max < $ceil) {
+            $filters['max_price'] = $max;
+        }
+
+        return [
+            'filters' => $filters,
+            'sort' => $sort,
+            'in_stock' => !empty($_GET['in_stock']),
+            'min_price' => $min,
+            'max_price' => $max,
+            'price_ceil' => $ceil,
+            'selected_categories' => $slugs,
+            'category_counts' => Category::productCounts(),
+        ];
     }
 
     public function product(string $slug): void

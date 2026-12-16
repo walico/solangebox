@@ -16,14 +16,34 @@ function url(string $path = ''): string
     return rtrim(BASE_PATH, '/') . '/' . ltrim($path, '/');
 }
 
+function public_web_prefix(): string
+{
+    static $prefix = null;
+    if ($prefix !== null) {
+        return $prefix;
+    }
+
+    $doc = rtrim(str_replace('\\', '/', (string) ($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+    $assetsInsidePublic = $doc !== '' && is_dir($doc . '/public/assets');
+    $assetsAtRoot = $doc !== '' && is_dir($doc . '/assets');
+
+    if ($assetsInsidePublic && !$assetsAtRoot) {
+        $prefix = rtrim(BASE_PATH, '/') . '/public';
+        return $prefix;
+    }
+
+    $prefix = rtrim(BASE_PATH, '/');
+    return $prefix;
+}
+
 function asset(string $path): string
 {
-    return rtrim(BASE_PATH, '/') . '/assets/' . ltrim($path, '/');
+    return public_web_prefix() . '/assets/' . ltrim($path, '/');
 }
 
 function uploaded(string $path): string
 {
-    return rtrim(BASE_PATH, '/') . '/' . ltrim($path, '/');
+    return public_web_prefix() . '/' . ltrim($path, '/');
 }
 
 function redirect(string $path, int $code = 302): never
@@ -172,6 +192,37 @@ function stock_class(int $stock): string
         return 'stock-low';
     }
     return 'stock-ok';
+}
+
+function whatsapp_number(): string
+{
+    $number = trim((string) setting('whatsapp', setting('phone', '0988 090 570')));
+    return $number !== '' ? $number : '0988 090 570';
+}
+
+function whatsapp_url(string $message = ''): string
+{
+    $digits = preg_replace('/\D+/', '', whatsapp_number()) ?? '';
+    if (str_starts_with($digits, '0')) {
+        $digits = '265' . substr($digits, 1);
+    }
+    $url = 'https://wa.me/' . $digits;
+    if ($message !== '') {
+        $url .= '?text=' . rawurlencode($message);
+    }
+    return $url;
+}
+
+function facebook_url(): string
+{
+    $url = trim((string) setting('facebook', 'https://web.facebook.com/profile.php?id=100070015074458'));
+    return $url !== '' ? $url : 'https://web.facebook.com/profile.php?id=100070015074458';
+}
+
+function instagram_url(): string
+{
+    $url = trim((string) setting('instagram', 'https://www.instagram.com/kaleki'));
+    return $url !== '' ? $url : 'https://www.instagram.com/kaleki';
 }
 
 function variant_label(?array $variant): string

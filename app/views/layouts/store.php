@@ -1,6 +1,6 @@
 <?php
-$shop = setting('shop_name', 'Solange Box');
-$tagline = setting('tagline', 'class with elegance');
+$shop = setting('shop_name', 'Kaleki');
+$tagline = setting('tagline', 'Start your list with what\'s on the shelf.');
 $categories = $categories ?? Category::roots();
 $success = flash('success');
 $error = flash('error');
@@ -17,7 +17,7 @@ $returnPath = ltrim(current_path(), '/');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
-    <link rel="icon" href="<?= e(asset('images/logo-mark.png')) ?>">
+    <link rel="icon" href="<?= e(asset('images/favicon.svg')) ?>">
 </head>
 <body class="store-body">
     <div class="sheet">
@@ -28,8 +28,8 @@ $returnPath = ltrim(current_path(), '/');
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     </button>
                     <a class="brand" href="<?= e(url()) ?>" aria-label="<?= e($shop) ?>">
-                        <img class="brand-wordmark" src="<?= e(asset('images/logo-wordmark-dark.png')) ?>" alt="">
-                        <img class="brand-mark" src="<?= e(asset('images/logo-mark.png')) ?>" alt="">
+                        <span class="brand-wordmark">Kaleki</span>
+                        <span class="brand-mark">K</span>
                     </a>
                 </div>
                 <div class="top-links">
@@ -52,7 +52,7 @@ $returnPath = ltrim(current_path(), '/');
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     </button>
                     <a href="<?= e(url()) ?>">
-                        <img src="<?= e(asset('images/logo-wordmark-dark.png')) ?>" alt="<?= e($shop) ?>">
+                        <span class="brand-wordmark"><?= e($shop) ?></span>
                     </a>
                 </div>
                 <div class="drawer-links">
@@ -73,7 +73,7 @@ $returnPath = ltrim(current_path(), '/');
             <div class="search-modal-card" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
                 <h2 id="search-modal-title">Search</h2>
                 <form action="<?= e(url('search')) ?>" method="get">
-                    <input type="search" name="q" placeholder="Search the shop" value="<?= e($_GET['q'] ?? '') ?>" aria-label="Search">
+                    <input type="search" name="q" placeholder="Search scents" value="<?= e($_GET['q'] ?? '') ?>" aria-label="Search">
                     <button class="btn btn-gold" type="submit">Search</button>
                 </form>
                 <button class="search-close" type="button" aria-label="Close search">&times;</button>
@@ -94,11 +94,11 @@ $returnPath = ltrim(current_path(), '/');
             <section class="newsletter" id="newsletter">
                 <div class="newsletter-card">
                     <div class="newsletter-visual">
-                        <img src="<?= e(asset('images/logo-mark.png')) ?>" alt="">
+                        <img src="<?= e(asset('images/kaleki-hero.jpg')) ?>" alt="Parfum by Kaleki">
                     </div>
                     <div class="newsletter-copy">
-                        <h2>Newsletter</h2>
-                        <p>Subscribe and get 10% off your first purchase.</p>
+                        <h2>The list</h2>
+                        <p>Join the list and hear when a new scent lands on the shelf.</p>
                         <form class="newsletter-form" action="<?= e(url('newsletter')) ?>" method="post">
                             <?= Csrf::field() ?>
                             <input type="hidden" name="return" value="<?= e($returnPath) ?>">
@@ -113,37 +113,60 @@ $returnPath = ltrim(current_path(), '/');
             <footer class="site-footer">
                 <div class="container footer-grid">
                     <div class="footer-brand">
-                        <img class="footer-wordmark" src="<?= e(asset('images/logo-wordmark.png')) ?>" alt="<?= e($shop) ?>">
-                        <p class="tagline"><?= e($tagline) ?></p>
+                        <a class="footer-word" href="<?= e(url()) ?>">Kaleki</a>
                     </div>
                     <div>
-                        <h3>Help &amp; Information</h3>
-                        <ul>
-                            <li><a href="<?= e(url('contact')) ?>">Help</a></li>
-                            <li><a href="<?= e(url('contact')) ?>">Track order</a></li>
-                            <li><a href="<?= e(url('delivery')) ?>">Delivery &amp; returns</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3>About <?= e($shop) ?></h3>
-                        <ul>
-                            <li><a href="<?= e(url('about')) ?>">About Us</a></li>
-                            <li><a href="<?= e(url('contact')) ?>">Contact Us</a></li>
-                            <li><a href="<?= e(url('collections')) ?>">Collections</a></li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h3>More from <?= e($shop) ?></h3>
+                        <h3>Quick Links</h3>
                         <ul>
                             <li><a href="<?= e(url('shop')) ?>">Shop</a></li>
-                            <li><a href="<?= e(url('blog')) ?>">Blog</a></li>
-                            <li><a href="#newsletter">Newsletter</a></li>
+                            <?php foreach ($categories as $footerCat): ?>
+                                <li><a href="<?= e(url('category/' . $footerCat['slug'])) ?>"><?= e($footerCat['name']) ?></a></li>
+                            <?php endforeach; ?>
+                            <li><a href="<?= e(url('collections')) ?>">Collections</a></li>
+                            <li><a href="<?= e(url('about')) ?>">About Us</a></li>
+                            <li><a href="<?= e(url('delivery')) ?>">Delivery</a></li>
                         </ul>
+                    </div>
+                    <div>
+                        <h3>Socials</h3>
+                        <ul class="footer-social-list">
+                            <li>
+                                <a href="<?= e(instagram_url()) ?>" target="_blank" rel="noopener noreferrer">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 3h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5zm8 1.8H8A3.2 3.2 0 0 0 4.8 8v8A3.2 3.2 0 0 0 8 19.2h8A3.2 3.2 0 0 0 19.2 16V8A3.2 3.2 0 0 0 16 4.8zM12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 1.6A2.2 2.2 0 1 0 14.2 12 2.2 2.2 0 0 0 12 9.8zM17.2 6.6a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg>
+                                    Instagram
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?= e(facebook_url()) ?>" target="_blank" rel="noopener noreferrer">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.5 8.5V6.8c0-.7.5-1 1.1-1H17V3h-2.1C12.4 3 11 4.5 11 6.6v1.9H9v2.7h2V21h3.5v-9.8h2.3l.4-2.7h-2.7z"/></svg>
+                                    Facebook
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.1 3.2A8.7 8.7 0 0 0 4.6 16.3L3.4 20.6l4.4-1.2a8.7 8.7 0 0 0 4.3 1.1h.1a8.7 8.7 0 0 0 0-17.3zm5.1 12.3c-.2.6-1.2 1.1-1.7 1.2-.4.1-.9.1-1.5-.1-.3-.1-.7-.2-1.3-.5-2.2-1-3.6-3.2-3.7-3.3-.1-.2-.9-1.2-.9-2.3s.6-1.6.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4.2.5.6 1.6.7 1.7.1.1.1.3 0 .4-.1.2-.2.3-.3.5l-.2.2c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.3.1.4-.1l.5-.6c.1-.2.3-.1.5-.1.2.1 1.3.6 1.5.7.2.1.3.2.4.3.1.2 0 .6-.2 1.2z"/></svg>
+                                    WhatsApp
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="footer-address">
+                        <?php if (trim((string) setting('address')) !== ''): ?>
+                            <p><?= nl2br(e((string) setting('address'))) ?></p>
+                        <?php endif; ?>
+                        <?php if (trim((string) setting('phone')) !== ''): ?>
+                            <p><a href="tel:<?= e(preg_replace('/\s+/', '', (string) setting('phone'))) ?>"><?= e(setting('phone')) ?></a></p>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <div class="container footer-base">
-                    <span>&copy; <?= date('Y') ?> <?= e($shop) ?>. All Rights Reserved.</span>
-                    <span class="footer-credit">Design by <a href="https://noninestudio.com" target="_blank" rel="noopener noreferrer">NO9 STUDIO</a></span>
+                    <span>&copy; <?= date('Y') ?> <?= e($shop) ?>, All rights reserved.</span>
+                    <a class="footer-chat" href="<?= e(whatsapp_url('Hello Kaleki, I need some help.')) ?>">
+                        <span>Need Help? Chat with us!</span>
+                        <span class="footer-wa" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.1 3.2A8.7 8.7 0 0 0 4.6 16.3L3.4 20.6l4.4-1.2a8.7 8.7 0 0 0 4.3 1.1h.1a8.7 8.7 0 0 0 0-17.3zm5.1 12.3c-.2.6-1.2 1.1-1.7 1.2-.4.1-.9.1-1.5-.1-.3-.1-.7-.2-1.3-.5-2.2-1-3.6-3.2-3.7-3.3-.1-.2-.9-1.2-.9-2.3s.6-1.6.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4.2.5.6 1.6.7 1.7.1.1.1.3 0 .4-.1.2-.2.3-.3.5l-.2.2c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.3.1.4-.1l.5-.6c.1-.2.3-.1.5-.1.2.1 1.3.6 1.5.7.2.1.3.2.4.3.1.2 0 .6-.2 1.2z"/></svg>
+                        </span>
+                    </a>
                 </div>
             </footer>
         </div>

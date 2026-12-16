@@ -54,17 +54,17 @@ $showPageTitle = current_path() !== '/admin';
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e(($title ?? 'Admin') . ' · Solange Box') ?></title>
+    <title><?= e(($title ?? 'Admin') . ' · Kaleki') ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
-    <link rel="icon" href="<?= e(asset('images/logo-mark.png')) ?>">
+    <link rel="icon" href="<?= e(asset('images/favicon.svg')) ?>">
 </head>
 <body class="admin-body">
     <div class="admin-shell">
         <aside class="admin-side">
-            <a class="admin-logo" href="<?= e(url('admin')) ?>">solange.</a>
+            <a class="admin-logo" href="<?= e(url('admin')) ?>">kaleki.</a>
             <nav>
                 <?php foreach ($nav as [$icon, $label, $href, $active]): ?>
                     <a href="<?= e(url($href)) ?>" class="<?= $active ? 'is-active' : '' ?>"><?= admin_icon($icon) ?><span><?= e($label) ?></span></a>

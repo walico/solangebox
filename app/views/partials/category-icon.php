@@ -2,19 +2,18 @@
 $slug = $category['slug'] ?? '';
 ?>
 <svg class="cat-svg" viewBox="0 0 48 48" aria-hidden="true">
-    <?php if ($slug === 'clothing'): ?>
-        <path d="M16 14l8-4 8 4 4 6-6 3v15H18V23l-6-3 4-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-    <?php elseif ($slug === 'jewelry' || $slug === 'earrings'): ?>
-        <circle cx="18" cy="22" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/>
-        <circle cx="30" cy="22" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/>
-        <circle cx="24" cy="14" r="2" fill="currentColor"/>
-    <?php elseif ($slug === 'electronics'): ?>
-        <rect x="16" y="8" width="16" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
-        <path d="M22 32h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    <?php elseif ($slug === 'hair'): ?>
-        <path d="M24 8c6 8 10 14 10 22a10 10 0 0 1-20 0c0-8 4-14 10-22z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-        <path d="M24 18v18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <?php if ($slug === 'for-her'): ?>
+        <path d="M20 14h8v3.2c3.2.8 5.5 3.6 5.5 7.1V34c0 2.2-1.8 4-4 4H18.5c-2.2 0-4-1.8-4-4V24.3c0-3.5 2.3-6.3 5.5-7.1V14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M20.5 14V11.5A3.5 3.5 0 0 1 24 8a3.5 3.5 0 0 1 3.5 3.5V14" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    <?php elseif ($slug === 'for-him'): ?>
+        <rect x="18" y="8" width="12" height="7" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M16 18h16l-1.2 16.2A3 3 0 0 1 27.8 37H20.2a3 3 0 0 1-3-2.8L16 18z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    <?php elseif ($slug === 'signature'): ?>
+        <path d="M24 7l1.6 4.8H30l-3.8 2.8 1.5 4.7L24 16.6 20.3 19.3l1.5-4.7L18 11.8h4.4L24 7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M18 24h12v12a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3V24z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M20 24v-2.2A4 4 0 0 1 24 18a4 4 0 0 1 4 3.8V24" fill="none" stroke="currentColor" stroke-width="1.8"/>
     <?php else: ?>
-        <text x="24" y="30" text-anchor="middle" font-size="18"><?= e(substr($category['name'] ?? '?', 0, 1)) ?></text>
+        <path d="M20 14h8v3.2c3.2.8 5.5 3.6 5.5 7.1V34c0 2.2-1.8 4-4 4H18.5c-2.2 0-4-1.8-4-4V24.3c0-3.5 2.3-6.3 5.5-7.1V14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M21 10h6v4h-6z" fill="none" stroke="currentColor" stroke-width="1.8"/>
     <?php endif; ?>
 </svg>

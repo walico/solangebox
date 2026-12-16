@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'app_name' => 'Solange Box',
+    'app_name' => 'Kaleki',
     'timezone' => 'Africa/Blantyre',
     'currency' => 'MWK',
     'currency_symbol' => 'MK',

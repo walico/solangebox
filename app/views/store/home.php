@@ -1,23 +1,23 @@
-<section class="hero-banner" id="hero">
+<section class="hero-banner hero-light" id="hero">
     <div class="hero-slide is-on">
-        <img class="hero-photo" src="<?= e(asset('images/hero-rack.png')) ?>" alt="">
+        <img class="hero-photo" src="<?= e(asset('images/kaleki-hero.jpg')) ?>" alt="Three Parfum by Kaleki bottles on a beige shelf">
         <div class="hero-shade"></div>
         <div class="hero-copy">
-            <h1>Solange Box.</h1>
+            <h1>Kaleki.</h1>
             <p class="hero-lead">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>Discover clothing, jewelry, electronics, and hair chosen to sit together. Pieces with a quiet finish, ready for everyday wear.</span>
+                <span>Start your list with what’s on the shelf. Parfum by Kaleki, 50ml, ready to order.</span>
             </p>
         </div>
     </div>
     <div class="hero-slide">
-        <img class="hero-photo hero-photo-alt" src="<?= e(asset('images/hero-rack2.jpg')) ?>" alt="">
+        <img class="hero-photo" src="<?= e(asset('images/kaleki-hero.jpg')) ?>" alt="">
         <div class="hero-shade"></div>
         <div class="hero-copy">
-            <h1>New arrivals.</h1>
+            <h1>Send your list.</h1>
             <p class="hero-lead">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 9v8H9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                <span>A smaller edit of clothes and jewelry, just in. Shop the newest pieces before they leave the box.</span>
+                <span>WhatsApp <?= e(whatsapp_number()) ?> and we will pack the scents you want from the shelf.</span>
             </p>
         </div>
     </div>
@@ -31,17 +31,18 @@
     </div>
     <div class="hero-cta">
         <a class="pill-btn" href="<?= e(url('shop')) ?>">
-            Start shopping
+            Shop the shelf
             <span class="arrow" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
         </a>
+        <a class="hero-more" href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">WhatsApp <?= e(whatsapp_number()) ?></a>
     </div>
 </section>
 
 <section class="section shop-cats" id="categories">
     <header class="shop-cats-head">
-        <h2>Shop by Category</h2>
+        <h2>Shop by scent</h2>
         <a class="view-all" href="<?= e(url('collections')) ?>">View all categories</a>
     </header>
     <div class="cat-row">
@@ -55,36 +56,36 @@
         <?php endforeach; ?>
     </div>
     <div class="promo-row">
-        <a class="promo-card promo-sale" href="<?= e(url('shop?sale=1')) ?>">
+        <a class="promo-card promo-sale" href="<?= e(url('shop')) ?>">
             <div>
-                <h3>On sale now</h3>
-                <p>Selected pieces, marked down for a short time.</p>
-                <span class="promo-link">Shop deals</span>
+                <h3>On the shelf</h3>
+                <p>Valaya Exclusif, Grand Soir, and Le Male Elixir Absolu. 50ml.</p>
+                <span class="promo-link">Shop parfum</span>
             </div>
-            <span class="promo-glyph" aria-hidden="true">%</span>
+            <span class="promo-glyph" aria-hidden="true">50</span>
         </a>
-        <a class="promo-card promo-fresh" href="<?= e(url('shop')) ?>">
+        <a class="promo-card promo-fresh" href="<?= e(url('collections')) ?>">
             <div>
-                <h3>Fresh finds</h3>
-                <p>New arrivals chosen for the box this week.</p>
-                <span class="promo-link">Explore now</span>
+                <h3>For her, for him</h3>
+                <p>Start with a signature, then add the rest of the list.</p>
+                <span class="promo-link">Browse scents</span>
             </div>
             <span class="promo-glyph" aria-hidden="true">+</span>
         </a>
-        <a class="promo-card promo-member" href="#newsletter">
+        <a class="promo-card promo-member" href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">
             <div>
-                <p class="promo-kicker">Member exclusive</p>
-                <h3>Extra 10% off</h3>
-                <p>Join the list and save on your first order.</p>
+                <p class="promo-kicker">Order</p>
+                <h3>Send us your list.</h3>
+                <p>WhatsApp <?= e(whatsapp_number()) ?> and we will pack what’s on the shelf.</p>
             </div>
-            <span class="promo-percent" aria-hidden="true">%</span>
+            <span class="promo-percent" aria-hidden="true">→</span>
         </a>
     </div>
 </section>
 
 <section class="section browse" id="browse">
     <header class="section-head center">
-        <h2>Browse all you need.</h2>
+        <h2>What’s on the shelf.</h2>
     </header>
     <div class="filter-pills" role="tablist">
         <button type="button" class="filter-pill is-active" data-filter="all">All</button>
@@ -101,14 +102,14 @@
 </section>
 
 <section class="mid-banner">
-    <img src="<?= e(asset('images/hero-rack.png')) ?>" alt="">
+    <img src="<?= e(asset('images/kaleki-hero.jpg')) ?>" alt="">
     <div class="mid-banner-shade"></div>
     <div class="mid-banner-copy">
-        <p class="eyebrow">The edit</p>
-        <h2>Quiet style, modern ease.</h2>
-        <p>Clothes, jewelry, electronics, and hair — chosen to sit together, ready for everyday wear.</p>
-        <a class="pill-btn" href="<?= e(url('collections')) ?>">
-            View collections
+        <p class="eyebrow">Parfum by Kaleki</p>
+        <h2>Send us your list.</h2>
+        <p>Tell us the scents you want. We reply on WhatsApp <?= e(whatsapp_number()) ?> and pack the order.</p>
+        <a class="pill-btn" href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">
+            Order on WhatsApp
             <span class="arrow" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
@@ -119,7 +120,7 @@
 <?php if (!empty($posts)): ?>
 <section class="section our-blog">
     <header class="shop-cats-head">
-        <h2>Our blog</h2>
+        <h2>From the shelf</h2>
         <a class="view-all" href="<?= e(url('blog')) ?>">View all</a>
     </header>
     <div class="blog-row">

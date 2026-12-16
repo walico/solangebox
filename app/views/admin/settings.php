@@ -9,11 +9,20 @@
     <label>Phone
         <input type="text" name="phone" value="<?= e($settings['phone'] ?? '') ?>">
     </label>
+    <label>WhatsApp
+        <input type="text" name="whatsapp" value="<?= e($settings['whatsapp'] ?? '') ?>">
+    </label>
+    <label>Facebook page
+        <input type="url" name="facebook" value="<?= e($settings['facebook'] ?? '') ?>">
+    </label>
+    <label>Instagram
+        <input type="url" name="instagram" value="<?= e($settings['instagram'] ?? '') ?>">
+    </label>
     <label>Email
         <input type="email" name="email" value="<?= e($settings['email'] ?? '') ?>">
     </label>
     <label>Address
-        <input type="text" name="address" value="<?= e($settings['address'] ?? '') ?>">
+        <textarea name="address" rows="3"><?= e($settings['address'] ?? '') ?></textarea>
     </label>
     <label>About
         <textarea name="about" rows="5"><?= e($settings['about'] ?? '') ?></textarea>

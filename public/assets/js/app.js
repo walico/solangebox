@@ -72,10 +72,29 @@
             if (event.target === searchModal) closeSearch();
         });
     }
+    const catalog = document.querySelector('#catalog-filters');
+    const filterOpen = catalog?.querySelector('.filter-open');
+    const filterClose = catalog?.querySelector('.filter-close');
+    const filterBackdrop = catalog?.querySelector('.filter-backdrop');
+    const setFilters = (open) => {
+        if (!catalog) return;
+        const wasOpen = catalog.classList.contains('is-filtering');
+        catalog.classList.toggle('is-filtering', open);
+        document.body.classList.toggle('filter-open', open);
+        if (filterOpen) filterOpen.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (filterBackdrop) filterBackdrop.hidden = !open;
+        if (open) filterClose?.focus();
+        else if (wasOpen) filterOpen?.focus();
+    };
+    if (filterOpen) filterOpen.addEventListener('click', () => setFilters(true));
+    if (filterClose) filterClose.addEventListener('click', () => setFilters(false));
+    if (filterBackdrop) filterBackdrop.addEventListener('click', () => setFilters(false));
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeSearch();
             setNav(false);
+            setFilters(false);
         }
     });
 

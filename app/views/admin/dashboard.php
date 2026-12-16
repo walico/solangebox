@@ -1,5 +1,5 @@
 <?php
-$shop = setting('shop_name', 'Solange Box');
+$shop = setting('shop_name', 'Kaleki');
 $tagline = trim((string) setting('tagline', ''));
 $image = $spotlight['images'][0]['path'] ?? null;
 $rows = [

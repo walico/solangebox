@@ -21,7 +21,7 @@
         </form>
 
         <?php if ($q === ''): ?>
-            <p class="empty">Type a name or description to find a piece.</p>
+            <p class="empty">Type a scent name to search the shelf.</p>
         <?php elseif (!$products): ?>
             <p class="empty">Nothing matched that search.</p>
         <?php else: ?>

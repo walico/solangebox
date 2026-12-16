@@ -20,9 +20,12 @@ final class AdminSettingController
         $threshold = (int) ($_POST['low_stock_threshold'] ?? 5);
         $symbol = trim((string) ($_POST['currency_symbol'] ?? ''));
         Setting::put([
-            'shop_name' => trim((string) ($_POST['shop_name'] ?? 'Solange Box')),
+            'shop_name' => trim((string) ($_POST['shop_name'] ?? 'Kaleki')),
             'tagline' => trim((string) ($_POST['tagline'] ?? '')),
             'phone' => trim((string) ($_POST['phone'] ?? '')),
+            'whatsapp' => trim((string) ($_POST['whatsapp'] ?? '')),
+            'facebook' => trim((string) ($_POST['facebook'] ?? '')),
+            'instagram' => trim((string) ($_POST['instagram'] ?? '')),
             'email' => trim((string) ($_POST['email'] ?? '')),
             'address' => trim((string) ($_POST['address'] ?? '')),
             'about' => trim((string) ($_POST['about'] ?? '')),

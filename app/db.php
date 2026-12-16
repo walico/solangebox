@@ -48,17 +48,7 @@ function seed_database(PDO $pdo): void
 {
     $pdo->beginTransaction();
 
-    $settings = [
-        'shop_name' => 'Solange Box',
-        'tagline' => 'class with elegance',
-        'phone' => '+265 999 000 000',
-        'email' => 'hello@solangebox.mw',
-        'address' => 'Lilongwe, Malawi',
-        'currency' => 'MWK',
-        'currency_symbol' => 'MK',
-        'about' => 'Solange Box is a curated shop for clothing, jewelry, electronics, and hair — chosen for people who want everyday pieces that still feel considered.',
-        'payment_mode' => 'sandbox',
-    ];
+    $settings = kaleki_settings();
 
     $stmt = $pdo->prepare('INSERT INTO settings (key, value) VALUES (:key, :value)');
     foreach ($settings as $key => $value) {
@@ -71,29 +61,101 @@ function seed_database(PDO $pdo): void
             'p' => password_hash('solangebox', PASSWORD_DEFAULT),
         ]);
 
+    insert_kaleki_catalog($pdo);
+
+    $pdo->commit();
+}
+
+/** @return array<string, string> */
+function kaleki_settings(): array
+{
+    return [
+        'shop_name' => 'Kaleki',
+        'tagline' => 'Start your list with what\'s on the shelf.',
+        'phone' => '0988 090 570',
+        'whatsapp' => '0988 090 570',
+        'facebook' => 'https://web.facebook.com/profile.php?id=100070015074458',
+        'email' => '',
+        'address' => "Shop 37, top floor,\nHaji Latif Pavilion",
+        'instagram' => 'https://www.instagram.com/kaleki',
+        'currency' => 'MWK',
+        'currency_symbol' => 'MK',
+        'about' => 'Kaleki is a shop for scents and perfumes. Parfum by Kaleki sits on the shelf in 50ml bottles — start your list there, or send us the names you want and we will pack the order.',
+        'payment_mode' => 'sandbox',
+    ];
+}
+
+/** @return list<array<string, mixed>> */
+function kaleki_products(): array
+{
+    return [
+        [
+            'category' => 'for-her',
+            'name' => 'Valaya Exclusif',
+            'slug' => 'valaya-exclusif',
+            'description' => 'Bright white floral, clean and airy. Parfum by Kaleki, 50ml, in a fluted bottle with a white cap and gold collar.',
+            'price' => 45000,
+            'sale_price' => null,
+            'stock' => 16,
+            'image' => 'valaya-exclusif.jpg',
+            'variants' => [],
+            'specs' => [
+                ['label' => 'House', 'value' => 'Parfum by Kaleki'],
+                ['label' => 'Size', 'value' => '50ml'],
+                ['label' => 'Character', 'value' => 'White floral'],
+            ],
+        ],
+        [
+            'category' => 'signature',
+            'name' => 'Grand Soir',
+            'slug' => 'grand-soir',
+            'description' => 'Warm amber and vanilla for evening. Parfum by Kaleki, 50ml, golden in the bottle and close on the skin.',
+            'price' => 42000,
+            'sale_price' => null,
+            'stock' => 14,
+            'image' => 'grand-soir.jpg',
+            'variants' => [],
+            'specs' => [
+                ['label' => 'House', 'value' => 'Parfum by Kaleki'],
+                ['label' => 'Size', 'value' => '50ml'],
+                ['label' => 'Character', 'value' => 'Amber'],
+            ],
+        ],
+        [
+            'category' => 'for-him',
+            'name' => 'Le Male Elixir Absolu',
+            'slug' => 'le-male-elixir-absolu',
+            'description' => 'A sweet aromatic for him. Lavender, vanilla, and a smooth trail. Parfum by Kaleki, 50ml.',
+            'price' => 48000,
+            'sale_price' => null,
+            'stock' => 12,
+            'image' => 'le-male-elixir-absolu.jpg',
+            'variants' => [],
+            'specs' => [
+                ['label' => 'House', 'value' => 'Parfum by Kaleki'],
+                ['label' => 'Size', 'value' => '50ml'],
+                ['label' => 'Character', 'value' => 'Aromatic'],
+            ],
+        ],
+    ];
+}
+
+function insert_kaleki_catalog(PDO $pdo): void
+{
     $catStmt = $pdo->prepare(
         'INSERT INTO categories (name, slug, parent_id, sort_order) VALUES (:name, :slug, :parent_id, :sort_order)'
     );
 
     $categories = [
-        ['name' => 'Clothing', 'slug' => 'clothing', 'parent_id' => null, 'sort_order' => 1],
-        ['name' => 'Jewelry', 'slug' => 'jewelry', 'parent_id' => null, 'sort_order' => 2],
-        ['name' => 'Electronics', 'slug' => 'electronics', 'parent_id' => null, 'sort_order' => 3],
-        ['name' => 'Hair', 'slug' => 'hair', 'parent_id' => null, 'sort_order' => 4],
+        ['name' => 'For Her', 'slug' => 'for-her', 'parent_id' => null, 'sort_order' => 1],
+        ['name' => 'For Him', 'slug' => 'for-him', 'parent_id' => null, 'sort_order' => 2],
+        ['name' => 'Signature', 'slug' => 'signature', 'parent_id' => null, 'sort_order' => 3],
     ];
     $catIds = [];
     foreach ($categories as $category) {
         $catStmt->execute($category);
         $catIds[$category['slug']] = (int) $pdo->lastInsertId();
     }
-
-    $catStmt->execute([
-        'name' => 'Earrings',
-        'slug' => 'earrings',
-        'parent_id' => $catIds['jewelry'],
-        'sort_order' => 1,
-    ]);
-    $catIds['earrings'] = (int) $pdo->lastInsertId();
 
     $productStmt = $pdo->prepare(
         'INSERT INTO products (category_id, name, slug, description, price, sale_price, stock, status)
@@ -111,149 +173,7 @@ function seed_database(PDO $pdo): void
          VALUES (:product_id, :label, :value, :sort_order)'
     );
 
-    $products = [
-        [
-            'category' => 'clothing',
-            'name' => 'Silk Wrap Blouse',
-            'slug' => 'silk-wrap-blouse',
-            'description' => 'A fluid silk wrap blouse with a soft drape and covered buttons. Wear it tucked into trousers or loose over a skirt.',
-            'price' => 45000,
-            'sale_price' => 38000,
-            'stock' => 12,
-            'image' => 'silk-wrap-blouse.svg',
-            'variants' => [
-                ['size' => 'S', 'color' => 'Ivory', 'extra_price' => 0, 'stock' => 4],
-                ['size' => 'M', 'color' => 'Ivory', 'extra_price' => 0, 'stock' => 5],
-                ['size' => 'L', 'color' => 'Ivory', 'extra_price' => 0, 'stock' => 3],
-            ],
-            'specs' => [
-                ['label' => 'Fabric', 'value' => 'Silk blend'],
-                ['label' => 'Care', 'value' => 'Dry clean'],
-            ],
-        ],
-        [
-            'category' => 'clothing',
-            'name' => 'Linen Midi Dress',
-            'slug' => 'linen-midi-dress',
-            'description' => 'A tailored midi dress in washed linen, with a square neckline and side pockets. Easy enough for the week, refined enough for dinner.',
-            'price' => 55000,
-            'sale_price' => null,
-            'stock' => 8,
-            'image' => 'linen-midi-dress.svg',
-            'variants' => [
-                ['size' => 'S', 'color' => 'Aubergine', 'extra_price' => 0, 'stock' => 2],
-                ['size' => 'M', 'color' => 'Aubergine', 'extra_price' => 0, 'stock' => 4],
-                ['size' => 'L', 'color' => 'Aubergine', 'extra_price' => 0, 'stock' => 2],
-            ],
-            'specs' => [
-                ['label' => 'Fabric', 'value' => '100% linen'],
-                ['label' => 'Length', 'value' => 'Midi'],
-            ],
-        ],
-        [
-            'category' => 'earrings',
-            'name' => 'Gold Hoop Earrings',
-            'slug' => 'gold-hoop-earrings',
-            'description' => 'Lightweight bronze-gold hoops with a quiet shine. Everyday jewelry that still reads as considered.',
-            'price' => 18500,
-            'sale_price' => null,
-            'stock' => 20,
-            'image' => 'gold-hoop-earrings.svg',
-            'variants' => [],
-            'specs' => [
-                ['label' => 'Finish', 'value' => 'Gold plated'],
-                ['label' => 'Diameter', 'value' => '35 mm'],
-            ],
-        ],
-        [
-            'category' => 'jewelry',
-            'name' => 'Statement Necklace',
-            'slug' => 'statement-necklace',
-            'description' => 'A sculptural collar necklace in warm bronze. Designed to sit cleanly against a simple neckline.',
-            'price' => 22000,
-            'sale_price' => 17500,
-            'stock' => 6,
-            'image' => 'statement-necklace.svg',
-            'variants' => [],
-            'specs' => [
-                ['label' => 'Finish', 'value' => 'Bronze gold'],
-                ['label' => 'Closure', 'value' => 'Lobster clasp'],
-            ],
-        ],
-        [
-            'category' => 'electronics',
-            'name' => 'Wireless Earbuds',
-            'slug' => 'wireless-earbuds',
-            'description' => 'Compact wireless earbuds with a charging case, clear calls, and a matte finish that matches the rest of the box.',
-            'price' => 65000,
-            'sale_price' => null,
-            'stock' => 15,
-            'image' => 'wireless-earbuds.svg',
-            'variants' => [
-                ['size' => null, 'color' => 'Black', 'extra_price' => 0, 'stock' => 8],
-                ['size' => null, 'color' => 'Ivory', 'extra_price' => 2000, 'stock' => 7],
-            ],
-            'specs' => [
-                ['label' => 'Battery', 'value' => '6 hours + 24 hours case'],
-                ['label' => 'Connectivity', 'value' => 'Bluetooth 5.3'],
-                ['label' => 'Warranty', 'value' => '12 months'],
-            ],
-        ],
-        [
-            'category' => 'electronics',
-            'name' => 'Power Bank 20000mAh',
-            'slug' => 'power-bank-20000mah',
-            'description' => 'A slim 20000mAh power bank with dual USB-C ports. Enough for a weekend away without the bulk.',
-            'price' => 28000,
-            'sale_price' => null,
-            'stock' => 18,
-            'image' => 'power-bank.svg',
-            'variants' => [],
-            'specs' => [
-                ['label' => 'Capacity', 'value' => '20000mAh'],
-                ['label' => 'Ports', 'value' => '2x USB-C, 1x USB-A'],
-                ['label' => 'Warranty', 'value' => '12 months'],
-            ],
-        ],
-        [
-            'category' => 'hair',
-            'name' => 'Human Hair Wig',
-            'slug' => 'human-hair-wig',
-            'description' => 'A natural-texture human hair wig with a lace front and adjustable cap. Styled at the salon or worn as-is.',
-            'price' => 120000,
-            'sale_price' => null,
-            'stock' => 4,
-            'image' => 'human-hair-wig.svg',
-            'variants' => [
-                ['size' => '14 inch', 'color' => 'Natural black', 'extra_price' => 0, 'stock' => 2],
-                ['size' => '18 inch', 'color' => 'Natural black', 'extra_price' => 15000, 'stock' => 2],
-            ],
-            'specs' => [
-                ['label' => 'Hair', 'value' => 'Human hair'],
-                ['label' => 'Cap', 'value' => 'Lace front, adjustable'],
-            ],
-        ],
-        [
-            'category' => 'clothing',
-            'name' => 'Leather Crossbody',
-            'slug' => 'leather-crossbody',
-            'description' => 'A compact leather crossbody with a structured silhouette and a discreet gold clasp. Holds a phone, cards, and keys.',
-            'price' => 42000,
-            'sale_price' => null,
-            'stock' => 9,
-            'image' => 'leather-crossbody.svg',
-            'variants' => [
-                ['size' => null, 'color' => 'Aubergine', 'extra_price' => 0, 'stock' => 5],
-                ['size' => null, 'color' => 'Bronze', 'extra_price' => 0, 'stock' => 4],
-            ],
-            'specs' => [
-                ['label' => 'Material', 'value' => 'Genuine leather'],
-                ['label' => 'Strap', 'value' => 'Adjustable'],
-            ],
-        ],
-    ];
-
-    foreach ($products as $index => $product) {
+    foreach (kaleki_products() as $product) {
         $productStmt->execute([
             'category_id' => $catIds[$product['category']],
             'name' => $product['name'],
@@ -291,6 +211,26 @@ function seed_database(PDO $pdo): void
             ]);
         }
     }
+}
 
+function refresh_kaleki_storefront(PDO $pdo): void
+{
+    $pdo->beginTransaction();
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO settings (key, value) VALUES (:key, :value)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+    );
+    foreach (kaleki_settings() as $key => $value) {
+        $stmt->execute(['key' => $key, 'value' => $value]);
+    }
+
+    $pdo->exec('DELETE FROM product_specs');
+    $pdo->exec('DELETE FROM product_variants');
+    $pdo->exec('DELETE FROM product_images');
+    $pdo->exec('DELETE FROM products');
+    $pdo->exec('DELETE FROM categories');
+
+    insert_kaleki_catalog($pdo);
     $pdo->commit();
 }

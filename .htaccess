@@ -4,6 +4,8 @@ RewriteRule ^(app|database)(/|$) - [F,L]
 RewriteRule ^(schema|seed)\.sql$ - [F,L]
 
 RewriteRule ^public/ - [L]
+RewriteRule ^assets/(.*)$ public/assets/$1 [L]
+RewriteRule ^uploads/(.*)$ public/uploads/$1 [L]
 
 RewriteRule ^$ public/ [L]
 RewriteCond %{REQUEST_FILENAME} !-f

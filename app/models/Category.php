@@ -85,6 +85,32 @@ final class Category
         return $row ?: null;
     }
 
+    /** @return array<string, int> */
+    public static function productCounts(): array
+    {
+        $rows = db()->query(
+            "SELECT category_id, COUNT(*) AS total
+             FROM products
+             WHERE status = 'active'
+             GROUP BY category_id"
+        )->fetchAll();
+        $byId = [];
+        foreach ($rows as $row) {
+            $byId[(int) $row['category_id']] = (int) $row['total'];
+        }
+
+        $counts = [];
+        foreach (self::roots() as $category) {
+            $total = 0;
+            foreach (self::descendantIds((int) $category['id']) as $id) {
+                $total += $byId[$id] ?? 0;
+            }
+            $counts[$category['slug']] = $total;
+        }
+
+        return $counts;
+    }
+
     public static function descendantIds(int $id): array
     {
         $ids = [$id];

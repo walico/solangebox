@@ -66,9 +66,12 @@ $main = $images[0]['path'] ?? null;
                     <input type="number" name="qty" min="1" value="1">
                 </label>
 
-                <button class="btn btn-gold" type="submit" <?= (int) $product['stock'] < 1 ? 'disabled' : '' ?>>
-                    <?= (int) $product['stock'] < 1 ? 'Out of stock' : 'Add to cart' ?>
-                </button>
+                <div class="buy-actions">
+                    <button class="btn btn-gold" type="submit" <?= (int) $product['stock'] < 1 ? 'disabled' : '' ?>>
+                        <?= (int) $product['stock'] < 1 ? 'Out of stock' : 'Add to cart' ?>
+                    </button>
+                    <a class="btn btn-ghost" href="<?= e(whatsapp_url('Hello Kaleki, I would like ' . $product['name'] . ' (50ml).')) ?>">Order on WhatsApp</a>
+                </div>
             </form>
 
             <?php if ($specs): ?>

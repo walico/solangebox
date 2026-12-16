@@ -56,6 +56,22 @@ final class Product
         return $stmt->fetchAll();
     }
 
+    /** @return array{min:int,max:int} */
+    public static function priceBounds(): array
+    {
+        $row = db()->query(
+            "SELECT MIN(COALESCE(sale_price, price)) AS min_price,
+                    MAX(COALESCE(sale_price, price)) AS max_price
+             FROM products
+             WHERE status = 'active'"
+        )->fetch();
+
+        return [
+            'min' => (int) ($row['min_price'] ?? 0),
+            'max' => (int) ($row['max_price'] ?? 0),
+        ];
+    }
+
     public static function count(array $filters = []): int
     {
         [$where, $params] = self::constraints($filters);
@@ -165,6 +181,15 @@ final class Product
         if (!empty($filters['on_sale'])) {
             $where[] = 'p.sale_price IS NOT NULL AND p.sale_price < p.price';
         }
+        $effective = 'CAST((CASE WHEN p.sale_price IS NOT NULL AND p.sale_price != \'\' THEN p.sale_price ELSE p.price END) AS INTEGER)';
+        if (isset($filters['min_price'])) {
+            $where[] = $effective . ' >= :min_price';
+            $params['min_price'] = max(0, (int) $filters['min_price']);
+        }
+        if (isset($filters['max_price'])) {
+            $where[] = $effective . ' <= :max_price';
+            $params['max_price'] = max(0, (int) $filters['max_price']);
+        }
         $stock = (string) ($filters['stock'] ?? '');
         if ($stock === 'out') {
             $where[] = 'p.stock <= 0';
@@ -183,6 +208,8 @@ final class Product
             $order = 'effective_price DESC, p.name ASC';
         } elseif ($sort === 'name') {
             $order = 'p.name ASC';
+        } elseif ($sort === 'name_desc') {
+            $order = 'p.name DESC';
         } elseif ($sort === 'stock') {
             $order = 'p.stock ASC, p.name ASC';
         } else {
