@@ -52,6 +52,31 @@ function redirect(string $path, int $code = 302): never
     exit;
 }
 
+function is_platform_path(?string $path = null): bool
+{
+    $path ??= ($GLOBALS['request_path'] ?? '/');
+    return $path === '/signup' || str_starts_with($path, '/signup/');
+}
+
+function is_platform(): bool
+{
+    return !empty($GLOBALS['platform']);
+}
+
+function tenant_absolute_url(string $host, string $path = ''): string
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((int) ($_SERVER['SERVER_PORT'] ?? 0) === 443);
+    $port = (int) ($_SERVER['SERVER_PORT'] ?? 0);
+    $portSuffix = '';
+    if ($port > 0 && !in_array($port, [80, 443], true)) {
+        $portSuffix = ':' . $port;
+    }
+    $host = strtolower(trim($host));
+    $host = preg_replace('/:\d+$/', '', $host) ?? $host;
+    return ($https ? 'https' : 'http') . '://' . $host . $portSuffix . url($path);
+}
+
 function money(int|float|string|null $amount): string
 {
     $value = (int) $amount;
@@ -162,7 +187,8 @@ function is_admin_view(string $template): bool
 {
     return $template === 'layouts/admin'
         || $template === 'layouts/admin-auth'
-        || str_starts_with($template, 'admin/');
+        || str_starts_with($template, 'admin/')
+        || str_starts_with($template, 'platform/');
 }
 
 function theme_path(string $template): string

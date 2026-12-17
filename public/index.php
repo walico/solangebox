@@ -6,6 +6,9 @@ require dirname(__DIR__) . '/app/bootstrap.php';
 
 $router = new Router();
 
+$router->get('/signup', [SignupController::class, 'show']);
+$router->post('/signup', [SignupController::class, 'store']);
+
 $router->get('/', [StoreController::class, 'home']);
 $router->get('/shop', [StoreController::class, 'shop']);
 $router->get('/collections', [StoreController::class, 'collections']);

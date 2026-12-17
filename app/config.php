@@ -7,6 +7,16 @@ return [
     'timezone' => 'Africa/Blantyre',
     'currency' => 'MWK',
     'currency_symbol' => 'MK',
+    'platform' => [
+        'name' => 'Solange',
+        // New shops get {slug}.{tenant_base_domain}, e.g. acme.localhost
+        'tenant_base_domain' => 'localhost',
+        'default_theme' => 'solange',
+        'reserved_slugs' => [
+            'www', 'app', 'api', 'admin', 'signup', 'login', 'mail', 'ftp',
+            'localhost', 'solangebox', 'solange', 'kaleki', 'static', 'assets',
+        ],
+    ],
     'payment' => [
         'provider' => 'sandbox',
     ],

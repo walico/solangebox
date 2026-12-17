@@ -7,4 +7,8 @@
         <input type="password" name="password" required>
     </label>
     <button class="btn btn-gold" type="submit">Sign in</button>
+    <p class="muted" style="margin:0;font-size:0.85rem">
+        Need a new shop?
+        <a href="<?= e(url('signup')) ?>">Create one</a>
+    </p>
 </form>

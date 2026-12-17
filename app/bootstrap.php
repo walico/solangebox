@@ -21,6 +21,7 @@ require APP_PATH . '/models/AdminUser.php';
 require APP_PATH . '/models/Setting.php';
 require APP_PATH . '/Services/ProductService.php';
 require APP_PATH . '/Services/OrderService.php';
+require APP_PATH . '/Services/TenantService.php';
 require APP_PATH . '/Api/PublicApi.php';
 require APP_PATH . '/Api/ApiClient.php';
 require APP_PATH . '/Api/Storefront.php';
@@ -31,6 +32,7 @@ require APP_PATH . '/payments/SandboxGateway.php';
 require APP_PATH . '/controllers/StoreController.php';
 require APP_PATH . '/controllers/CartController.php';
 require APP_PATH . '/controllers/CheckoutController.php';
+require APP_PATH . '/controllers/SignupController.php';
 require APP_PATH . '/controllers/Admin/AuthController.php';
 require APP_PATH . '/controllers/Admin/DashboardController.php';
 require APP_PATH . '/controllers/Admin/ProductController.php';
@@ -86,5 +88,10 @@ function request_path(): string
 }
 
 $GLOBALS['request_path'] = request_path();
-Shop::resolve();
-db();
+if (is_platform_path($GLOBALS['request_path'])) {
+    $GLOBALS['platform'] = true;
+} else {
+    $GLOBALS['platform'] = false;
+    Shop::resolve();
+    db();
+}
