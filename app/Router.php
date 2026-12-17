@@ -48,6 +48,13 @@ final class Router
         if (str_starts_with($path, '/api')) {
             json_response(['error' => 'Not found'], 404);
         }
+        if (is_platform()) {
+            layout('platform', 'platform/404', [
+                'title' => 'Page not found',
+                'platform_name' => (string) config('platform.name', 'Solange'),
+            ]);
+            return;
+        }
         if (str_starts_with($path, '/admin')) {
             layout('admin', 'admin/404', ['title' => 'Not found']);
             return;

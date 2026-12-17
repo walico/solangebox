@@ -110,7 +110,7 @@ final class Shop
             'INSERT INTO shops (slug, name, theme, db_file, status, plan_id)
              VALUES (:slug, :name, :theme, :db_file, :status, :plan_id)'
         )->execute([
-            'slug' => 'solangebox',
+            'slug' => 'kaleki',
             'name' => 'Kaleki',
             'theme' => 'solange',
             'db_file' => 'solangebox.sqlite',
@@ -120,9 +120,57 @@ final class Shop
         $shopId = (int) $pdo->lastInsertId();
 
         $domain = $pdo->prepare('INSERT INTO shop_domains (shop_id, host) VALUES (:shop_id, :host)');
-        $domain->execute(['shop_id' => $shopId, 'host' => 'localhost']);
-        $domain->execute(['shop_id' => $shopId, 'host' => '127.0.0.1']);
+        $domain->execute(['shop_id' => $shopId, 'host' => 'kaleki.localhost']);
         $pdo->commit();
+    }
+
+    /** Move Kaleki off the platform hosts onto kaleki.localhost (keeps the same product database). */
+    public static function migrateKalekiToOwnHost(): void
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+
+        $pdo = self::central();
+        $platformClash = (int) $pdo->query(
+            "SELECT COUNT(*) FROM shop_domains WHERE host IN ('localhost', '127.0.0.1')"
+        )->fetchColumn();
+        $legacySlug = (int) $pdo->query(
+            "SELECT COUNT(*) FROM shops WHERE slug = 'solangebox'"
+        )->fetchColumn();
+        $hasKalekiHost = (int) $pdo->query(
+            "SELECT COUNT(*) FROM shop_domains d
+             JOIN shops s ON s.id = d.shop_id
+             WHERE d.host = 'kaleki.localhost' AND s.slug = 'kaleki'"
+        )->fetchColumn();
+
+        if ($platformClash < 1 && $legacySlug < 1 && $hasKalekiHost > 0) {
+            return;
+        }
+
+        $stmt = $pdo->prepare(
+            "SELECT id FROM shops WHERE slug IN ('kaleki', 'solangebox') ORDER BY id ASC LIMIT 1"
+        );
+        $stmt->execute();
+        $shopId = (int) ($stmt->fetchColumn() ?: 0);
+        if ($shopId < 1) {
+            return;
+        }
+
+        $pdo->prepare(
+            "UPDATE shops
+             SET slug = 'kaleki', name = 'Kaleki', theme = 'solange', db_file = 'solangebox.sqlite', status = 'active'
+             WHERE id = :id"
+        )->execute(['id' => $shopId]);
+
+        $pdo->prepare("DELETE FROM shop_domains WHERE host IN ('localhost', '127.0.0.1')")->execute();
+        $pdo->prepare(
+            "DELETE FROM shop_domains WHERE shop_id = :id AND host = 'kaleki.localhost'"
+        )->execute(['id' => $shopId]);
+        $pdo->prepare('INSERT INTO shop_domains (shop_id, host) VALUES (:shop_id, :host)')
+            ->execute(['shop_id' => $shopId, 'host' => 'kaleki.localhost']);
     }
 
     private static function safeDbFile(string $file): string

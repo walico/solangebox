@@ -58,6 +58,17 @@ function is_platform_path(?string $path = null): bool
     return $path === '/signup' || str_starts_with($path, '/signup/');
 }
 
+function is_platform_host(?string $host = null): bool
+{
+    $host ??= Shop::host();
+    $hosts = config('platform.hosts', ['localhost', '127.0.0.1']);
+    if (!is_array($hosts)) {
+        $hosts = ['localhost', '127.0.0.1'];
+    }
+    $hosts = array_map(static fn ($item) => strtolower((string) $item), $hosts);
+    return in_array(strtolower($host), $hosts, true);
+}
+
 function is_platform(): bool
 {
     return !empty($GLOBALS['platform']);
@@ -187,6 +198,7 @@ function is_admin_view(string $template): bool
 {
     return $template === 'layouts/admin'
         || $template === 'layouts/admin-auth'
+        || $template === 'layouts/platform'
         || str_starts_with($template, 'admin/')
         || str_starts_with($template, 'platform/');
 }

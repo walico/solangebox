@@ -30,7 +30,8 @@ function db(): PDO
     $pdo->exec('PRAGMA journal_mode = WAL');
 
     if ($needsInstall) {
-        install_database($pdo, (string) Shop::current()['slug'] === 'solangebox');
+        $slug = (string) Shop::current()['slug'];
+        install_database($pdo, in_array($slug, ['kaleki', 'solangebox'], true));
     }
 
     return $pdo;

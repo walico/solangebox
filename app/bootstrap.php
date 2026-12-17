@@ -33,6 +33,7 @@ require APP_PATH . '/controllers/StoreController.php';
 require APP_PATH . '/controllers/CartController.php';
 require APP_PATH . '/controllers/CheckoutController.php';
 require APP_PATH . '/controllers/SignupController.php';
+require APP_PATH . '/controllers/PlatformController.php';
 require APP_PATH . '/controllers/Admin/AuthController.php';
 require APP_PATH . '/controllers/Admin/DashboardController.php';
 require APP_PATH . '/controllers/Admin/ProductController.php';
@@ -88,7 +89,8 @@ function request_path(): string
 }
 
 $GLOBALS['request_path'] = request_path();
-if (is_platform_path($GLOBALS['request_path'])) {
+Shop::migrateKalekiToOwnHost();
+if (is_platform_host() || is_platform_path($GLOBALS['request_path'])) {
     $GLOBALS['platform'] = true;
 } else {
     $GLOBALS['platform'] = false;

@@ -1651,6 +1651,87 @@ label > textarea { margin-top: 0.35rem; }
 .admin-body .pills a.is-active,
 .admin-body .pills a:hover { background: transparent; color: #161616; border-bottom-color: #161616; }
 
+.platform-body {
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.9), transparent 42%),
+        linear-gradient(160deg, #f3f1ec 0%, #e7e4dc 48%, #d9d4c8 100%);
+    font-family: Inter, "Segoe UI", sans-serif;
+    color: #1c1c1c;
+}
+.platform-top {
+    width: min(960px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 22px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.platform-top .admin-logo { height: auto; padding: 0; }
+.platform-nav a {
+    color: #1c1c1c;
+    text-decoration: none;
+    font-weight: 500;
+}
+.platform-nav a:hover { text-decoration: underline; }
+.platform-main {
+    width: min(960px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 28px 0 64px;
+}
+.platform-hero {
+    padding: 28px 0 36px;
+}
+.platform-hero h1 {
+    max-width: 14ch;
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+    line-height: 1.05;
+    margin: 10px 0 16px;
+    letter-spacing: -0.03em;
+}
+.platform-hero .lede {
+    max-width: 42rem;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: #444;
+}
+.platform-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+.platform-points {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+}
+.platform-points article {
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    border-radius: 16px;
+    padding: 18px;
+}
+.platform-points h2 {
+    font-size: 1.05rem;
+    margin: 0 0 8px;
+}
+.platform-points p {
+    margin: 0;
+    color: #555;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+.platform-points code {
+    font-size: 0.88em;
+}
+@media (max-width: 820px) {
+    .platform-points { grid-template-columns: 1fr; }
+}
+
 .auth-body {
     min-height: 100vh;
     display: grid;

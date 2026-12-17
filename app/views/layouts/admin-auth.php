@@ -6,7 +6,7 @@ $platformName = $platform_name ?? (string) config('platform.name', 'Solange');
 $brand = $authMode === 'signup'
     ? strtolower($platformName)
     : strtolower((string) setting('shop_name', config('app_name', 'Kaleki')));
-$homeHref = $authMode === 'signup' ? url('signup') : url('admin/login');
+$homeHref = $authMode === 'signup' ? url() : url('admin/login');
 $kicker = $authMode === 'signup' ? 'Create a shop' : 'Admin';
 ?>
 <!DOCTYPE html>
