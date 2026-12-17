@@ -1,3 +1,6 @@
+<?php if (($_GET['ready'] ?? '') === '1'): ?>
+    <div class="flash flash-ok">Your shop is ready. Sign in with the admin account you just created.</div>
+<?php endif; ?>
 <form method="post" action="<?= e(url('admin/login')) ?>" class="stack-form">
     <?= Csrf::field() ?>
     <label>Username

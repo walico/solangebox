@@ -7,11 +7,10 @@ final class SignupController
     public function show(): void
     {
         $base = (string) config('platform.tenant_base_domain', 'localhost');
-        layout('admin-auth', 'platform/signup', [
-            'title' => 'Create your shop',
+        layout('setup', 'platform/signup', [
+            'title' => 'Setup your shop',
             'platform_name' => (string) config('platform.name', 'Solange'),
             'tenant_base_domain' => $base,
-            'auth_mode' => 'signup',
         ]);
     }
 
@@ -20,19 +19,32 @@ final class SignupController
         Csrf::verify();
 
         $payload = [
-            'shop_name' => trim((string) ($_POST['shop_name'] ?? '')),
-            'slug' => trim((string) ($_POST['slug'] ?? '')),
+            'admin_name' => trim((string) ($_POST['admin_name'] ?? '')),
+            'email' => trim((string) ($_POST['email'] ?? '')),
             'username' => trim((string) ($_POST['username'] ?? '')),
             'password' => (string) ($_POST['password'] ?? ''),
             'password_confirm' => (string) ($_POST['password_confirm'] ?? ''),
+            'shop_name' => trim((string) ($_POST['shop_name'] ?? '')),
+            'slug' => trim((string) ($_POST['slug'] ?? '')),
+            'industry' => trim((string) ($_POST['industry'] ?? '')),
+            'country' => trim((string) ($_POST['country'] ?? '')),
+            'about' => trim((string) ($_POST['about'] ?? '')),
+            'currency' => trim((string) ($_POST['currency'] ?? 'MWK')),
         ];
 
         remember_old([
+            'admin_name' => $payload['admin_name'],
+            'email' => $payload['email'],
+            'username' => $payload['username'],
             'shop_name' => $payload['shop_name'],
             'slug' => $payload['slug'] !== ''
                 ? $payload['slug']
                 : TenantService::normalizeSlug('', $payload['shop_name']),
-            'username' => $payload['username'],
+            'industry' => $payload['industry'],
+            'country' => $payload['country'],
+            'about' => $payload['about'],
+            'currency' => $payload['currency'],
+            'step' => '4',
         ]);
 
         try {
@@ -50,7 +62,7 @@ final class SignupController
             'success',
             'Your shop is ready. Sign in with the admin account you just created.'
         );
-        header('Location: ' . $created['admin_url'], true, 302);
+        header('Location: ' . $created['admin_url'] . '?ready=1', true, 302);
         exit;
     }
 }

@@ -21,10 +21,34 @@ final class TenantService
         $username = trim((string) ($input['username'] ?? ''));
         $password = (string) ($input['password'] ?? '');
         $confirm = (string) ($input['password_confirm'] ?? $password);
+        $adminName = trim((string) ($input['admin_name'] ?? ''));
+        $email = trim((string) ($input['email'] ?? ''));
+        $industry = trim((string) ($input['industry'] ?? ''));
+        $country = trim((string) ($input['country'] ?? ''));
+        $about = trim((string) ($input['about'] ?? ''));
+        $currency = strtoupper(trim((string) ($input['currency'] ?? 'MWK')));
+        if (!in_array($currency, ['MWK', 'USD', 'ZAR', 'GBP'], true)) {
+            $currency = 'MWK';
+        }
+        if (mb_strlen($industry) > 80) {
+            $industry = mb_substr($industry, 0, 80);
+        }
+        if (mb_strlen($country) > 80) {
+            $country = mb_substr($country, 0, 80);
+        }
 
         $errors = [];
+        if ($adminName === '' || mb_strlen($adminName) > 80) {
+            $errors[] = 'Enter the admin name.';
+        }
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Enter a valid admin email.';
+        }
         if ($shopName === '' || mb_strlen($shopName) > 80) {
             $errors[] = 'Enter a shop name of up to 80 characters.';
+        }
+        if (mb_strlen($about) > 500) {
+            $errors[] = 'Keep the shop description to 500 characters.';
         }
         if ($slug === '') {
             $errors[] = 'Choose a subdomain made of letters, numbers, and hyphens.';
@@ -91,7 +115,14 @@ final class TenantService
         }
 
         try {
-            self::provisionShopDatabase($dbFile, $shopName, $username, $password);
+            self::provisionShopDatabase($dbFile, $shopName, $username, $password, [
+                'admin_name' => $adminName,
+                'email' => $email,
+                'industry' => $industry,
+                'country' => $country,
+                'about' => $about !== '' ? $about : $shopName . ' is ready for its first products.',
+                'currency' => $currency,
+            ]);
         } catch (Throwable $e) {
             $central->prepare('DELETE FROM shops WHERE id = :id')->execute(['id' => $shopId]);
             @unlink(ROOT_PATH . '/storage/shops/' . $dbFile);
@@ -165,11 +196,13 @@ final class TenantService
         return (int) $central->lastInsertId();
     }
 
+    /** @param array<string, string> $profile */
     private static function provisionShopDatabase(
         string $dbFile,
         string $shopName,
         string $username,
-        string $password
+        string $password,
+        array $profile = []
     ): void {
         $dir = ROOT_PATH . '/storage/shops';
         if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
@@ -198,14 +231,20 @@ final class TenantService
         $pdo->exec($schema);
 
         $pdo->beginTransaction();
+        $currency = $profile['currency'] ?? (string) config('currency', 'MWK');
+        $symbols = ['MWK' => 'MK', 'USD' => '$', 'ZAR' => 'R', 'GBP' => '£'];
         $stmt = $pdo->prepare('INSERT INTO settings (key, value) VALUES (:key, :value)');
         foreach ([
             'shop_name' => $shopName,
             'tagline' => 'Your shop is ready.',
-            'currency' => (string) config('currency', 'MWK'),
-            'currency_symbol' => (string) config('currency_symbol', 'MK'),
+            'currency' => $currency,
+            'currency_symbol' => $symbols[$currency] ?? (string) config('currency_symbol', 'MK'),
             'payment_mode' => 'sandbox',
-            'about' => $shopName . ' is ready for its first products.',
+            'about' => $profile['about'] ?? ($shopName . ' is ready for its first products.'),
+            'email' => $profile['email'] ?? '',
+            'admin_name' => $profile['admin_name'] ?? '',
+            'industry' => $profile['industry'] ?? '',
+            'country' => $profile['country'] ?? '',
         ] as $key => $value) {
             $stmt->execute(['key' => $key, 'value' => $value]);
         }

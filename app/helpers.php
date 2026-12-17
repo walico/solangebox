@@ -199,6 +199,7 @@ function is_admin_view(string $template): bool
     return $template === 'layouts/admin'
         || $template === 'layouts/admin-auth'
         || $template === 'layouts/platform'
+        || $template === 'layouts/setup'
         || str_starts_with($template, 'admin/')
         || str_starts_with($template, 'platform/');
 }
