@@ -33,7 +33,7 @@ $returnPath = ltrim(current_path(), '/');
                     </a>
                 </div>
                 <div class="top-links">
-                    <a class="icon-btn cart-link" href="<?= e(url('cart')) ?>" aria-label="Cart">
+                    <a class="icon-btn cart-link" href="<?= e(url('cart')) ?>" data-cart-open aria-label="Cart">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8h11l-1 11h-9l-1-11z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8V7.2A3 3 0 0 1 12 4a3 3 0 0 1 3 3.2V8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
                         <?php if (Cart::count() > 0): ?><span class="cart-count"><?= (int) Cart::count() ?></span><?php endif; ?>
                     </a>
@@ -171,6 +171,7 @@ $returnPath = ltrim(current_path(), '/');
             </footer>
         </div>
     </div>
+    <?php require theme_path('partials/cart-drawer'); ?>
     <script src="<?= e(asset('js/app.js')) ?>"></script>
 </body>
 </html>

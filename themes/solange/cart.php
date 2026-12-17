@@ -38,10 +38,21 @@
                     <button class="btn btn-ghost" type="submit">Update cart</button>
                     <div class="cart-total">
                         <p>Total <strong><?= e(money($total)) ?></strong></p>
-                        <a class="btn btn-gold" href="<?= e(url('checkout')) ?>">Checkout</a>
+                        <a class="btn buy-now" href="<?= e(url('checkout')) ?>">Checkout</a>
                     </div>
                 </div>
             </form>
         <?php endif; ?>
     </div>
 </section>
+
+<?php if (!empty($similar)): ?>
+    <section class="similar">
+        <h2>Similar products</h2>
+        <div class="product-grid similar-grid">
+            <?php foreach ($similar as $product): ?>
+                <?php $shelf_card = false; require theme_path('partials/product-card'); ?>
+            <?php endforeach; ?>
+        </div>
+    </section>
+<?php endif; ?>

@@ -23,7 +23,8 @@ $productCount = count($products);
         <span><?= e($crumb) ?></span>
     </p>
 
-    <form class="catalog" id="catalog-filters" method="get" action="<?= e($action) ?>">
+    <div class="catalog">
+    <form class="catalog-form" id="catalog-filters" method="get" action="<?= e($action) ?>">
         <?php if ($on_sale): ?>
             <input type="hidden" name="sale" value="1">
         <?php endif; ?>
@@ -97,6 +98,7 @@ $productCount = count($products);
                 </select>
             </label>
         </div>
+    </form>
 
         <div class="catalog-main">
             <?php if (!$products): ?>
@@ -109,5 +111,5 @@ $productCount = count($products);
                 </div>
             <?php endif; ?>
         </div>
-    </form>
+    </div>
 </div>

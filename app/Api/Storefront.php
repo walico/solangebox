@@ -36,4 +36,68 @@ final class Storefront
         $GLOBALS['storefront_categories'] = $categories;
         return $categories;
     }
+
+    /**
+     * Other active products, preferring the same categories.
+     *
+     * @param list<int> $excludeIds
+     * @param list<string> $categorySlugs
+     * @return list<array<string, mixed>>
+     */
+    public static function similar(array $excludeIds, array $categorySlugs, int $limit = 4): array
+    {
+        $limit = max(1, min(8, $limit));
+        $key = $limit . '|' . implode(',', $excludeIds) . '|' . implode(',', $categorySlugs);
+        if (isset(self::$similarCache[$key])) {
+            return self::$similarCache[$key];
+        }
+
+        $picked = [];
+        $seen = [];
+        foreach ($excludeIds as $id) {
+            $seen[(int) $id] = true;
+        }
+
+        $pull = static function (array $query) use (&$picked, &$seen, $limit): void {
+            if (count($picked) >= $limit) {
+                return;
+            }
+            $result = ApiClient::get('/api/products', $query);
+            $rows = $result['data']['products'] ?? [];
+            if (!is_array($rows)) {
+                return;
+            }
+            foreach ($rows as $product) {
+                if (!is_array($product)) {
+                    continue;
+                }
+                $id = (int) ($product['id'] ?? 0);
+                if ($id === 0 || isset($seen[$id])) {
+                    continue;
+                }
+                $seen[$id] = true;
+                $picked[] = $product;
+                if (count($picked) >= $limit) {
+                    return;
+                }
+            }
+        };
+
+        foreach ($categorySlugs as $slug) {
+            $slug = trim((string) $slug);
+            if ($slug === '') {
+                continue;
+            }
+            $pull(['category' => [$slug]]);
+        }
+        if (count($picked) < $limit) {
+            $pull([]);
+        }
+
+        self::$similarCache[$key] = $picked;
+        return $picked;
+    }
+
+    /** @var array<string, list<array<string, mixed>>> */
+    private static array $similarCache = [];
 }

@@ -90,12 +90,51 @@
     if (filterClose) filterClose.addEventListener('click', () => setFilters(false));
     if (filterBackdrop) filterBackdrop.addEventListener('click', () => setFilters(false));
 
+    const cartDrawer = document.querySelector('#cart-drawer');
+    const openCart = () => {
+        if (!cartDrawer) return;
+        cartDrawer.hidden = false;
+        document.body.classList.add('cart-open');
+    };
+    const closeCart = () => {
+        if (!cartDrawer) return;
+        cartDrawer.hidden = true;
+        document.body.classList.remove('cart-open');
+    };
+    document.querySelectorAll('[data-cart-open]').forEach((link) => {
+        link.addEventListener('click', (event) => {
+            if (!cartDrawer) return;
+            event.preventDefault();
+            openCart();
+        });
+    });
+    cartDrawer?.querySelectorAll('[data-cart-close]').forEach((button) => {
+        button.addEventListener('click', closeCart);
+    });
+    if (cartDrawer && new URLSearchParams(window.location.search).get('added') === '1') {
+        openCart();
+    }
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeSearch();
             setNav(false);
             setFilters(false);
+            closeCart();
         }
+    });
+
+    document.querySelectorAll('.qty-stepper').forEach((stepper) => {
+        const input = stepper.querySelector('input');
+        if (!input) return;
+        stepper.querySelectorAll('[data-qty]').forEach((button) => {
+            button.addEventListener('click', () => {
+                const min = Number(input.min || 1);
+                const max = input.max ? Number(input.max) : Infinity;
+                const next = Number(input.value || min) + Number(button.dataset.qty);
+                input.value = String(Math.min(max, Math.max(min, next)));
+            });
+        });
     });
 
     document.querySelectorAll('.wish-btn').forEach((button) => {

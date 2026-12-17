@@ -133,6 +133,15 @@ function current_path(): string
     return $GLOBALS['request_path'] ?? '/';
 }
 
+function store_return(): string
+{
+    $path = ltrim(current_path(), '/');
+    $query = $_GET;
+    unset($query['added']);
+    $qs = http_build_query($query);
+    return $qs === '' ? $path : $path . '?' . $qs;
+}
+
 function is_active(string $path): bool
 {
     $current = current_path();

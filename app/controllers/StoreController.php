@@ -224,6 +224,11 @@ final class StoreController
             'images' => $data['images'] ?? [],
             'variants' => $data['variants'] ?? [],
             'specs' => $data['specs'] ?? [],
+            'similar' => Storefront::similar(
+                [(int) ($product['id'] ?? 0)],
+                [(string) ($product['category_slug'] ?? '')],
+                4
+            ),
         ]);
     }
 }

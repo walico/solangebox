@@ -12,10 +12,17 @@ final class CartController
     public function show(): void
     {
         $cart = $this->cart();
+        $ids = [];
+        $slugs = [];
+        foreach ($cart['items'] as $item) {
+            $ids[] = (int) ($item['product']['id'] ?? 0);
+            $slugs[] = (string) ($item['product']['category_slug'] ?? '');
+        }
         layout('store', 'store/cart', [
             'title' => 'Cart',
             'items' => $cart['items'],
             'total' => $cart['total'],
+            'similar' => Storefront::similar($ids, $slugs, 4),
         ]);
     }
 
@@ -40,6 +47,14 @@ final class CartController
             redirect('cart');
         }
 
+        if (($_POST['buy_now'] ?? '') === '1') {
+            redirect('checkout');
+        }
+
+        if (($_POST['stay'] ?? '') === '1') {
+            redirect($this->addedReturn((string) ($_POST['return'] ?? '')));
+        }
+
         $name = 'Item';
         foreach ($result['data']['items'] ?? [] as $item) {
             if ((int) ($item['product']['id'] ?? 0) === $productId) {
@@ -48,7 +63,30 @@ final class CartController
             }
         }
         flash('success', $name . ' has been added to your cart.');
-        redirect('cart');
+        redirect('cart?added=1');
+    }
+
+    private function addedReturn(string $path): string
+    {
+        $path = trim($path);
+        if ($path === '' || $path === '/') {
+            return '?added=1';
+        }
+        $path = ltrim($path, '/');
+        if (
+            str_contains($path, '://')
+            || str_starts_with($path, '//')
+            || str_starts_with($path, 'admin')
+            || !preg_match('#\A[a-z0-9][a-z0-9/_-]*(\?[a-z0-9=&%_.+\-]*)?\z#i', $path)
+        ) {
+            return 'cart?added=1';
+        }
+        $path = preg_replace('/(?:[?&])added=1\b/', '', $path) ?? $path;
+        $path = rtrim($path, '?&');
+        if ($path === '') {
+            return '?added=1';
+        }
+        return $path . (str_contains($path, '?') ? '&' : '?') . 'added=1';
     }
 
     public function update(): void

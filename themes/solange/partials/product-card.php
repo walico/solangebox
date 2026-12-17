@@ -15,6 +15,7 @@ if ($onSale && (int) $product['price'] > 0) {
 }
 ?>
 <article class="product-card<?= $shelf ? ' is-shelf' : '' ?>" data-category="<?= e($filter) ?>" data-sale="<?= $onSale ? '1' : '0' ?>">
+    <div class="card-visual">
     <a class="card-media" href="<?= e(url('product/' . $product['slug'])) ?>">
         <?php if ($shelf && $stock < 1): ?>
             <span class="card-flag sold">Sold out</span>
@@ -27,6 +28,10 @@ if ($onSale && (int) $product['price'] > 0) {
             <div class="media-fallback"><?= e(substr($product['name'], 0, 1)) ?></div>
         <?php endif; ?>
     </a>
+    <?php if ($shelf): ?>
+        <?php $add_class = 'bag-btn'; $add_text = ''; require theme_path('partials/add-to-cart'); ?>
+    <?php endif; ?>
+    </div>
     <div class="card-body">
         <h3><a href="<?= e(url('product/' . $product['slug'])) ?>"><?= e($product['name']) ?></a></h3>
         <?php if (!$shelf && $blurb !== ''): ?><p class="card-blurb"><?= e($blurb) ?></p><?php endif; ?>
@@ -49,9 +54,7 @@ if ($onSale && (int) $product['price'] > 0) {
                     <button class="wish-btn" type="button" aria-label="Save <?= e($product['name']) ?>">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
                     </button>
-                    <a class="bag-btn" href="<?= e(url('product/' . $product['slug'])) ?>" aria-label="View <?= e($product['name']) ?>">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 8h11l-1 11h-9l-1-11z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8V7.2A3 3 0 0 1 12 4a3 3 0 0 1 3 3.2V8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-                    </a>
+                    <?php $add_class = 'bag-btn'; $add_text = ''; require theme_path('partials/add-to-cart'); ?>
                 </div>
             </div>
         <?php endif; ?>
