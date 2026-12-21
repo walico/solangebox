@@ -9,7 +9,11 @@ final class Auth
         if (empty($_SESSION['admin_id']) || !isset($_SESSION['admin_shop_id'])) {
             return false;
         }
-        return (int) $_SESSION['admin_shop_id'] === Shop::id();
+        if ((int) $_SESSION['admin_shop_id'] !== Shop::id()) {
+            return false;
+        }
+        $user = self::user();
+        return $user !== null && (int) ($user['is_active'] ?? 1) === 1;
     }
 
     public static function id(): ?int
@@ -19,7 +23,10 @@ final class Auth
 
     public static function user(): ?array
     {
-        if (!self::check()) {
+        if (empty($_SESSION['admin_id']) || !isset($_SESSION['admin_shop_id'])) {
+            return null;
+        }
+        if ((int) $_SESSION['admin_shop_id'] !== Shop::id()) {
             return null;
         }
         return AdminUser::find((int) $_SESSION['admin_id']);
@@ -29,6 +36,9 @@ final class Auth
     {
         $user = AdminUser::findByUsername($username);
         if (!$user || !password_verify($password, $user['password_hash'])) {
+            return false;
+        }
+        if ((int) ($user['is_active'] ?? 1) !== 1) {
             return false;
         }
         session_regenerate_id(true);
@@ -47,6 +57,31 @@ final class Auth
     {
         if (!self::check()) {
             flash('error', 'Please sign in to continue.');
+            redirect('admin/login');
+        }
+    }
+
+    public static function can(string $perm): bool
+    {
+        $user = self::user();
+        if (!$user || (int) ($user['is_active'] ?? 1) !== 1) {
+            return false;
+        }
+        if (($user['role'] ?? '') === 'owner') {
+            return true;
+        }
+        $perms = Permissions::normalize($user['permissions_json'] ?? []);
+        return in_array($perm, $perms, true);
+    }
+
+    public static function requirePermission(string $perm): void
+    {
+        self::requireLogin();
+        if (!self::can($perm)) {
+            flash('error', 'You do not have access to that page.');
+            if (self::can('dashboard.view')) {
+                redirect('admin');
+            }
             redirect('admin/login');
         }
     }

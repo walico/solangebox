@@ -12,6 +12,23 @@ if (is_platform()) {
     $router->post('/login', [PlatformController::class, 'login']);
     $router->get('/signup', [SignupController::class, 'show']);
     $router->post('/signup', [SignupController::class, 'store']);
+
+    $router->get('/superadmin/login', [SuperAuthController::class, 'showLogin']);
+    $router->post('/superadmin/login', [SuperAuthController::class, 'login']);
+    $router->post('/superadmin/logout', [SuperAuthController::class, 'logout']);
+    $router->get('/superadmin', [SuperDashboardController::class, 'index']);
+    $router->get('/superadmin/analytics', [SuperDashboardController::class, 'analytics']);
+    $router->get('/superadmin/shops', [SuperShopController::class, 'index']);
+    $router->get('/superadmin/shops/{id}', [SuperShopController::class, 'show']);
+    $router->post('/superadmin/shops/{id}', [SuperShopController::class, 'update']);
+    $router->get('/superadmin/plans', [SuperPlanController::class, 'index']);
+    $router->get('/superadmin/plans/new', [SuperPlanController::class, 'create']);
+    $router->post('/superadmin/plans', [SuperPlanController::class, 'store']);
+    $router->get('/superadmin/plans/{id}', [SuperPlanController::class, 'edit']);
+    $router->post('/superadmin/plans/{id}', [SuperPlanController::class, 'update']);
+    $router->get('/superadmin/settings', [SuperSettingController::class, 'edit']);
+    $router->post('/superadmin/settings', [SuperSettingController::class, 'update']);
+
     $router->dispatch(request_method(), current_path());
     exit;
 }
@@ -58,6 +75,10 @@ $router->get('/admin/login', [AdminAuthController::class, 'showLogin']);
 $router->post('/admin/login', [AdminAuthController::class, 'login']);
 $router->post('/admin/logout', [AdminAuthController::class, 'logout']);
 $router->get('/admin', [AdminDashboardController::class, 'index']);
+$router->get('/admin/search', [AdminSearchController::class, 'index']);
+$router->get('/admin/notifications', [AdminSearchController::class, 'notifications']);
+$router->get('/admin/reports', [AdminReportController::class, 'index']);
+$router->get('/admin/reports/export', [AdminReportController::class, 'export']);
 
 $router->get('/admin/products', [AdminProductController::class, 'index']);
 $router->get('/admin/products/new', [AdminProductController::class, 'create']);
@@ -71,6 +92,25 @@ $router->get('/admin/categories', [AdminCategoryController::class, 'index']);
 $router->post('/admin/categories', [AdminCategoryController::class, 'store']);
 $router->post('/admin/categories/{id}', [AdminCategoryController::class, 'update']);
 $router->post('/admin/categories/{id}/delete', [AdminCategoryController::class, 'destroy']);
+
+$router->get('/admin/brands', [AdminBrandController::class, 'index']);
+$router->post('/admin/brands', [AdminBrandController::class, 'store']);
+$router->post('/admin/brands/{id}', [AdminBrandController::class, 'update']);
+$router->post('/admin/brands/{id}/delete', [AdminBrandController::class, 'destroy']);
+
+$router->get('/admin/discounts', [AdminDiscountController::class, 'index']);
+$router->get('/admin/discounts/new', [AdminDiscountController::class, 'create']);
+$router->post('/admin/discounts', [AdminDiscountController::class, 'store']);
+$router->get('/admin/discounts/{id}', [AdminDiscountController::class, 'edit']);
+$router->post('/admin/discounts/{id}', [AdminDiscountController::class, 'update']);
+$router->post('/admin/discounts/{id}/delete', [AdminDiscountController::class, 'destroy']);
+
+$router->get('/admin/users', [AdminUserController::class, 'index']);
+$router->get('/admin/users/new', [AdminUserController::class, 'create']);
+$router->post('/admin/users', [AdminUserController::class, 'store']);
+$router->get('/admin/users/{id}', [AdminUserController::class, 'edit']);
+$router->post('/admin/users/{id}', [AdminUserController::class, 'update']);
+$router->post('/admin/users/{id}/delete', [AdminUserController::class, 'destroy']);
 
 $router->get('/admin/orders', [AdminOrderController::class, 'index']);
 $router->get('/admin/orders/{id}', [AdminOrderController::class, 'show']);

@@ -52,8 +52,7 @@ $drawerOpen = (string) ($_GET['added'] ?? '') === '1';
                     <?php foreach ($drawerSimilar as $product): ?>
                         <?php
                         $image = $product['images'][0]['path'] ?? null;
-                        $onSale = !empty($product['sale_price']) && (int) $product['sale_price'] < (int) $product['price'];
-                        $amount = $onSale ? (int) $product['sale_price'] : (int) $product['price'];
+                        $amount = (int) ($product['display_price'] ?? (!empty($product['sale_price']) ? $product['sale_price'] : $product['price']));
                         ?>
                         <div class="drawer-similar-item">
                             <a class="cart-media" href="<?= e(url('product/' . $product['slug'])) ?>">

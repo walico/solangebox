@@ -6,7 +6,7 @@ final class AdminCategoryController
 {
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         layout('admin', 'admin/categories/index', [
             'title' => 'Categories',
             'categories' => ProductService::categories(),
@@ -16,7 +16,7 @@ final class AdminCategoryController
 
     public function store(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         Csrf::verify();
         $name = trim((string) ($_POST['name'] ?? ''));
         if ($name === '') {
@@ -35,7 +35,7 @@ final class AdminCategoryController
 
     public function update(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         Csrf::verify();
         $category = ProductService::category((int) $id);
         if (!$category) {
@@ -58,7 +58,7 @@ final class AdminCategoryController
 
     public function destroy(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         Csrf::verify();
         try {
             ProductService::deleteCategory((int) $id);

@@ -6,7 +6,7 @@ final class AdminInventoryController
 {
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('inventory.manage');
         $stock = $this->stockFilter((string) ($_GET['stock'] ?? ''));
         $threshold = low_stock_threshold();
         $filters = ['sort' => $stock !== '' ? 'stock' : 'name'];
@@ -37,7 +37,7 @@ final class AdminInventoryController
 
     public function update(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('inventory.manage');
         Csrf::verify();
         $stocks = $_POST['stock'] ?? [];
         $variantStocks = $_POST['variant_stock'] ?? [];

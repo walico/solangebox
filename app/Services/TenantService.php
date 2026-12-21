@@ -236,12 +236,24 @@ final class TenantService
 
     private static function defaultPlanId(PDO $central): ?int
     {
-        $id = $central->query("SELECT id FROM plans WHERE slug = 'standard' LIMIT 1")->fetchColumn();
+        $id = $central->query("SELECT id FROM plans WHERE slug = 'starter' AND is_active = 1 LIMIT 1")->fetchColumn();
         if ($id) {
             return (int) $id;
         }
-        $central->prepare('INSERT INTO plans (slug, name) VALUES (:slug, :name)')
-            ->execute(['slug' => 'standard', 'name' => 'Standard']);
+        $id = $central->query("SELECT id FROM plans WHERE is_active = 1 ORDER BY price_monthly ASC LIMIT 1")->fetchColumn();
+        if ($id) {
+            return (int) $id;
+        }
+        $central->prepare(
+            'INSERT INTO plans (slug, name, price_monthly, max_users, max_products, is_active)
+             VALUES (:slug, :name, :price_monthly, :max_users, :max_products, 1)'
+        )->execute([
+            'slug' => 'starter',
+            'name' => 'Starter',
+            'price_monthly' => 15000,
+            'max_users' => 2,
+            'max_products' => 50,
+        ]);
         return (int) $central->lastInsertId();
     }
 
@@ -278,6 +290,7 @@ final class TenantService
             throw new RuntimeException('Unable to read schema.sql');
         }
         $pdo->exec($schema);
+        migrate_database($pdo);
 
         $pdo->beginTransaction();
         $currency = $profile['currency'] ?? (string) config('currency', 'MWK');
@@ -300,11 +313,17 @@ final class TenantService
             $stmt->execute(['key' => $key, 'value' => $value]);
         }
 
-        $pdo->prepare('INSERT INTO admin_users (username, password_hash) VALUES (:u, :p)')
-            ->execute([
-                'u' => $username,
-                'p' => password_hash($password, PASSWORD_DEFAULT),
-            ]);
+        $pdo->prepare(
+            'INSERT INTO admin_users (username, password_hash, full_name, email, role, permissions_json, is_active)
+             VALUES (:u, :p, :n, :e, :role, :perms, 1)'
+        )->execute([
+            'u' => $username,
+            'p' => password_hash($password, PASSWORD_DEFAULT),
+            'n' => $profile['admin_name'] ?? '',
+            'e' => $profile['email'] ?? '',
+            'role' => 'owner',
+            'perms' => Permissions::encode(Permissions::allKeys()),
+        ]);
 
         $pdo->prepare(
             'INSERT INTO categories (name, slug, parent_id, sort_order)

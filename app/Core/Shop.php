@@ -95,15 +95,60 @@ final class Shop
             $pdo->exec($schema);
             self::seedCentral($pdo);
         }
+        migrate_central($pdo);
 
         return $pdo;
+    }
+
+    /** @return array<string, mixed> */
+    public static function plan(): array
+    {
+        $planId = (int) (self::current()['plan_id'] ?? 0);
+        if ($planId > 0) {
+            $plan = Plan::find($planId);
+            if ($plan) {
+                return $plan;
+            }
+        }
+        $fallback = Plan::findBySlug('growth') ?? Plan::findBySlug('starter');
+        return $fallback ?: [
+            'id' => 0,
+            'slug' => 'growth',
+            'name' => 'Growth',
+            'price_monthly' => 0,
+            'max_users' => 5,
+            'max_products' => -1,
+            'is_active' => 1,
+        ];
+    }
+
+    public static function seatLimit(): int
+    {
+        return (int) (self::plan()['max_users'] ?? 1);
+    }
+
+    public static function seatsAvailable(): bool
+    {
+        $limit = self::seatLimit();
+        if ($limit < 0) {
+            return true;
+        }
+        return AdminUser::countActive() < $limit;
     }
 
     private static function seedCentral(PDO $pdo): void
     {
         $pdo->beginTransaction();
-        $pdo->prepare('INSERT INTO plans (slug, name) VALUES (:slug, :name)')
-            ->execute(['slug' => 'standard', 'name' => 'Standard']);
+        $pdo->prepare(
+            'INSERT INTO plans (slug, name, price_monthly, max_users, max_products, is_active)
+             VALUES (:slug, :name, :price_monthly, :max_users, :max_products, 1)'
+        )->execute([
+            'slug' => 'growth',
+            'name' => 'Growth',
+            'price_monthly' => 35000,
+            'max_users' => 5,
+            'max_products' => 500,
+        ]);
         $planId = (int) $pdo->lastInsertId();
 
         $pdo->prepare(

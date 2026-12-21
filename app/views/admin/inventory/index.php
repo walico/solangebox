@@ -32,7 +32,7 @@
                             <div class="variant-lines">
                                 <?php foreach ($product['variants'] as $variant): ?>
                                     <label class="variant-line">
-                                        <span><?= e(variant_label($variant) ?: 'Variant') ?></span>
+                                        <span><?= e(variant_label($variant, $product) ?: option_prompt($product)) ?></span>
                                         <input class="stock-input" type="number" min="0" name="variant_stock[<?= (int) $variant['id'] ?>]" value="<?= (int) $variant['stock'] ?>">
                                     </label>
                                 <?php endforeach; ?>

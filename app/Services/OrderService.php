@@ -68,7 +68,7 @@ final class OrderService
                 'qty' => $qty,
                 'unit_price' => $unit,
                 'line_total' => $unit * $qty,
-                'label' => variant_label($variant),
+                'label' => variant_label($variant, $product),
             ];
         }
 

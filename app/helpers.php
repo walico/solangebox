@@ -202,9 +202,12 @@ function is_admin_view(string $template): bool
 {
     return $template === 'layouts/admin'
         || $template === 'layouts/admin-auth'
+        || $template === 'layouts/superadmin'
+        || $template === 'layouts/superadmin-auth'
         || $template === 'layouts/platform'
         || $template === 'layouts/setup'
         || str_starts_with($template, 'admin/')
+        || str_starts_with($template, 'superadmin/')
         || str_starts_with($template, 'platform/');
 }
 
@@ -278,9 +281,58 @@ function unique_token(int $bytes = 16): string
 
 function product_price(array $product, ?array $variant = null): int
 {
+    if (class_exists('DiscountService')) {
+        return DiscountService::effectivePrice($product, $variant);
+    }
     $base = !empty($product['sale_price']) ? (int) $product['sale_price'] : (int) $product['price'];
     $extra = $variant ? (int) ($variant['extra_price'] ?? 0) : 0;
     return $base + $extra;
+}
+
+function platform_money(int|float|string|null $amount): string
+{
+    return 'MK ' . number_format((int) $amount, 0, '.', ',');
+}
+
+function percent_delta(int|float $current, int|float $previous): array
+{
+    if ((float) $previous === 0.0) {
+        $pct = (float) $current > 0 ? 100.0 : 0.0;
+    } else {
+        $pct = (((float) $current - (float) $previous) / (float) $previous) * 100;
+    }
+    return [
+        'value' => round($pct, 1),
+        'up' => $pct >= 0,
+        'label' => ($pct >= 0 ? '+' : '') . rtrim(rtrim(number_format($pct, 1, '.', ''), '0'), '.') . '%',
+    ];
+}
+
+function product_types(): array
+{
+    return [
+        'general' => 'General',
+        'fashion' => 'Fashion & apparel',
+        'cosmetics' => 'Cosmetics',
+        'electronics' => 'Electronics',
+        'hardware' => 'Hardware',
+        'food' => 'Food',
+        'home' => 'Home & furniture',
+    ];
+}
+
+function product_units(): array
+{
+    return [
+        'pcs' => 'Pieces',
+        'kg' => 'Kilogram',
+        'g' => 'Gram',
+        'L' => 'Litre',
+        'ml' => 'Millilitre',
+        'm' => 'Metre',
+        'pack' => 'Pack',
+        'box' => 'Box',
+    ];
 }
 
 function low_stock_threshold(): int
@@ -331,7 +383,7 @@ function instagram_url(): string
     return $url !== '' ? $url : 'https://www.instagram.com/kaleki';
 }
 
-function variant_label(?array $variant): string
+function variant_label(?array $variant, ?array $product = null): string
 {
     if (!$variant) {
         return '';
@@ -341,4 +393,23 @@ function variant_label(?array $variant): string
         $variant['color'] ?? null,
     ], static fn ($part) => $part !== null && $part !== '');
     return implode(' / ', $parts);
+}
+
+function option_prompt(?array $product): string
+{
+    $one = trim((string) ($product['option1_label'] ?? 'Size'));
+    $two = trim((string) ($product['option2_label'] ?? 'Colour'));
+    $one = $one !== '' ? $one : 'Size';
+    $two = $two !== '' ? $two : 'Colour';
+    return $one . ' / ' . $two;
+}
+
+function admin_partial(string $name, array $data = []): void
+{
+    extract($data, EXTR_SKIP);
+    $file = ROOT_PATH . '/app/views/admin/partials/' . $name . '.php';
+    if (!is_file($file)) {
+        throw new RuntimeException('Partial not found: ' . $name);
+    }
+    require $file;
 }

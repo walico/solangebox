@@ -37,7 +37,7 @@ final class Cart
                 'unit_price' => $unit,
                 'line_total' => $unit * $qty,
                 'image' => $images[0]['path'] ?? null,
-                'label' => variant_label($variant),
+                'label' => variant_label($variant, $product),
             ];
         }
 

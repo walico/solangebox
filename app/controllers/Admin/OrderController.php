@@ -6,7 +6,7 @@ final class AdminOrderController
 {
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('orders.manage');
         $status = (string) ($_GET['status'] ?? '');
         $payment = (string) ($_GET['payment'] ?? '');
         $q = trim((string) ($_GET['q'] ?? ''));
@@ -40,7 +40,7 @@ final class AdminOrderController
 
     public function show(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('orders.manage');
         $order = Order::find((int) $id);
         if (!$order) {
             http_response_code(404);
@@ -56,7 +56,7 @@ final class AdminOrderController
 
     public function updateStatus(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('orders.manage');
         Csrf::verify();
         try {
             Order::setStatus((int) $id, (string) ($_POST['status'] ?? ''));
@@ -69,7 +69,7 @@ final class AdminOrderController
 
     public function updateContact(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('orders.manage');
         Csrf::verify();
         $order = Order::find((int) $id);
         if (!$order) {

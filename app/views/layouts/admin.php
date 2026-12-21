@@ -1,75 +1,94 @@
 <?php
 Auth::requireLogin();
+require ROOT_PATH . '/app/views/admin/partials/icons.php';
 $success = flash('success');
 $error = flash('error');
+$user = Auth::user() ?: [];
+$shopName = (string) setting('shop_name', 'Shop');
+$notifications = NotificationService::shop();
+$noteCount = count($notifications);
 
-if (!function_exists('admin_icon')) {
-    function admin_icon(string $name): string
-    {
-        $paths = [
-            'dashboard' => '<rect x="3.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.4"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.4"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.4"/>',
-            'products' => '<path d="M12 3.5 20 8 12 12.5 4 8 12 3.5Z"/><path d="M4 8v8l8 4.5 8-4.5V8"/><path d="M12 12.5V20.5"/>',
-            'inventory' => '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 3.5h6v3H9z"/><path d="M9 11h6M9 15h4"/>',
-            'categories' => '<path d="M4 7.5h6l2 2h8v8.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18V7.5Z"/><path d="M4 7.5V6.2A1.7 1.7 0 0 1 5.7 4.5H10l2 2"/>',
-            'orders' => '<path d="M7 3.5h10a1 1 0 0 1 1 1V20l-2-1.2-2 1.2-2-1.2-2 1.2-2-1.2L6 20V4.5a1 1 0 0 1 1-1Z"/><path d="M9 8h6M9 12h6"/>',
-            'customers' => '<circle cx="12" cy="8" r="3.2"/><path d="M5.5 19.2c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5"/>',
-            'settings' => '<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4 18 18M18 6l-1.6 1.6M7.6 16.4 6 18"/>',
-            'logout' => '<path d="M14 7V5.8A1.8 1.8 0 0 1 15.8 4h2.4A1.8 1.8 0 0 1 20 5.8v12.4a1.8 1.8 0 0 1-1.8 1.8h-2.4A1.8 1.8 0 0 1 14 18.2V17"/><path d="M11 12H4"/><path d="m7 9-3 3 3 3"/>',
-        ];
-        $inner = $paths[$name] ?? '';
-        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' . $inner . '</svg>';
-    }
-}
-
-$nav = [
-    ['dashboard', 'Dashboard', 'admin', current_path() === '/admin'],
-    ['products', 'Products', 'admin/products', is_active('admin/products')],
-    ['inventory', 'Inventory', 'admin/inventory', is_active('admin/inventory')],
-    ['categories', 'Categories', 'admin/categories', is_active('admin/categories')],
-    ['orders', 'Orders', 'admin/orders', is_active('admin/orders')],
-    ['customers', 'Customers', 'admin/customers', is_active('admin/customers')],
-    ['settings', 'Settings', 'admin/settings', is_active('admin/settings')],
+$catalogOpen = is_active('admin/products') || is_active('admin/categories') || is_active('admin/brands');
+$navGroups = [
+    'Overview' => [
+        ['dashboard', 'Dashboard', 'admin', current_path() === '/admin', 'dashboard.view'],
+        ['reports', 'Reports', 'admin/reports', is_active('admin/reports'), 'reports.view'],
+    ],
+    'Catalog' => [
+        ['products', 'Products', 'admin/products', is_active('admin/products'), 'products.manage', [
+            ['All products', 'admin/products', current_path() === '/admin/products'],
+            ['Add product', 'admin/products/new', current_path() === '/admin/products/new'],
+            ['Categories', 'admin/categories', is_active('admin/categories')],
+            ['Brands', 'admin/brands', is_active('admin/brands')],
+        ]],
+        ['inventory', 'Inventory', 'admin/inventory', is_active('admin/inventory'), 'inventory.manage'],
+    ],
+    'Sales' => [
+        ['orders', 'Orders', 'admin/orders', is_active('admin/orders'), 'orders.manage'],
+        ['discounts', 'Discounts', 'admin/discounts', is_active('admin/discounts'), 'discounts.manage'],
+        ['customers', 'Customers', 'admin/customers', is_active('admin/customers'), 'customers.view'],
+    ],
+    'Admin' => [
+        ['users', 'Team & Roles', 'admin/users', is_active('admin/users'), 'users.manage'],
+        ['settings', 'Settings', 'admin/settings', is_active('admin/settings'), 'settings.manage'],
+    ],
 ];
 
-$sections = [
-    '/admin/products' => ['Products', 'admin/products'],
-    '/admin/inventory' => ['Inventory', 'admin/inventory'],
-    '/admin/categories' => ['Categories', 'admin/categories'],
-    '/admin/orders' => ['Orders', 'admin/orders'],
-    '/admin/customers' => ['Customers', 'admin/customers'],
-    '/admin/settings' => ['Settings', 'admin/settings'],
-];
-$crumb = null;
-foreach ($sections as $prefix => $meta) {
-    if (current_path() === $prefix || str_starts_with(current_path(), $prefix . '/')) {
-        $crumb = $meta;
-        break;
-    }
-}
-$deeper = $crumb && current_path() !== '/' . $crumb[1];
-$showPageTitle = current_path() !== '/admin';
+$pageTitle = $title ?? 'Dashboard';
+$adminCss = ROOT_PATH . '/public/assets/css/admin.css';
+$appCss = ROOT_PATH . '/public/assets/css/app.css';
+$adminJs = ROOT_PATH . '/public/assets/js/admin.js';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e(($title ?? 'Admin') . ' · Kaleki') ?></title>
+    <title><?= e($pageTitle . ' · ' . $shopName) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <?php $adminCss = ROOT_PATH . '/public/assets/css/app.css'; ?>
-    <link rel="stylesheet" href="<?= e(asset('css/app.css') . '?v=' . (is_file($adminCss) ? (string) filemtime($adminCss) : '1')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/app.css') . '?v=' . (is_file($appCss) ? (string) filemtime($appCss) : '1')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/admin.css') . '?v=' . (is_file($adminCss) ? (string) filemtime($adminCss) : '1')) ?>">
     <?php $favicon = ROOT_PATH . '/public/assets/images/favicon.svg'; ?>
     <link rel="icon" href="<?= e(asset('images/favicon.svg') . '?v=' . (is_file($favicon) ? (string) filemtime($favicon) : '1')) ?>">
 </head>
 <body class="admin-body">
     <div class="admin-shell">
-        <aside class="admin-side">
-            <a class="admin-logo" href="<?= e(url('admin')) ?>">kaleki.</a>
+        <aside class="admin-side" id="admin-side">
+            <a class="admin-logo" href="<?= e(url('admin')) ?>">
+                <span class="admin-logo-mark">∞</span>
+                <span><?= e($shopName) ?></span>
+            </a>
             <nav>
-                <?php foreach ($nav as [$icon, $label, $href, $active]): ?>
-                    <a href="<?= e(url($href)) ?>" class="<?= $active ? 'is-active' : '' ?>"><?= admin_icon($icon) ?><span><?= e($label) ?></span></a>
+                <?php foreach ($navGroups as $group => $items): ?>
+                    <?php
+                    $visible = array_filter($items, static fn ($item) => Auth::can($item[4]));
+                    if (!$visible) {
+                        continue;
+                    }
+                    ?>
+                    <p class="nav-label"><?= e($group) ?></p>
+                    <?php foreach ($visible as $item): ?>
+                        <?php
+                        [$icon, $label, $href, $active] = $item;
+                        $children = $item[5] ?? null;
+                        ?>
+                        <?php if (is_array($children)): ?>
+                            <div class="nav-group<?= $catalogOpen ? ' is-open' : '' ?>">
+                                <button class="nav-group-toggle<?= $active || $catalogOpen ? ' is-active' : '' ?>" type="button" data-nav-toggle aria-expanded="<?= $catalogOpen ? 'true' : 'false' ?>">
+                                    <?= admin_icon($icon) ?><span><?= e($label) ?></span>
+                                </button>
+                                <div class="nav-sub">
+                                    <?php foreach ($children as [$childLabel, $childHref, $childActive]): ?>
+                                        <a href="<?= e(url($childHref)) ?>" class="<?= $childActive ? 'is-active' : '' ?>"><span><?= e($childLabel) ?></span></a>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <a href="<?= e(url($href)) ?>" class="<?= $active ? 'is-active' : '' ?>"><?= admin_icon($icon) ?><span><?= e($label) ?></span></a>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
                 <?php endforeach; ?>
             </nav>
             <form class="admin-logout-form" method="post" action="<?= e(url('admin/logout')) ?>">
@@ -79,22 +98,51 @@ $showPageTitle = current_path() !== '/admin';
         </aside>
         <div class="admin-main">
             <header class="admin-top">
-                <nav class="crumbs" aria-label="Breadcrumb">
-                    <?php if (!$crumb): ?>
-                        <span>Dashboard</span>
-                    <?php else: ?>
-                        <?php if ($deeper): ?>
-                            <a href="<?= e(url($crumb[1])) ?>"><?= e($crumb[0]) ?></a>
-                            <span class="crumb-sep">&gt;</span>
-                            <span><?= e($title ?? $crumb[0]) ?></span>
-                        <?php else: ?>
-                            <span><?= e($crumb[0]) ?></span>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </nav>
-                <div class="admin-actions">
-                    <a class="btn btn-ghost" href="<?= e(url()) ?>" target="_blank" rel="noopener">View shop</a>
-                    <a class="btn btn-gold" href="<?= e(url('admin/products/new')) ?>">Add product</a>
+                <div class="admin-top-left">
+                    <button class="icon-btn admin-menu" type="button" data-drawer-open aria-label="Open menu"><?= admin_icon('menu') ?></button>
+                    <h1 class="admin-page-title"><?= e($pageTitle) ?></h1>
+                </div>
+                <div class="admin-top-right">
+                    <form class="admin-search" method="get" action="<?= e(url('admin/search')) ?>">
+                        <?= admin_icon('search') ?>
+                        <input type="search" name="q" value="<?= e((string) ($_GET['q'] ?? '')) ?>" placeholder="Search products, orders, customers" aria-label="Search">
+                    </form>
+                    <div class="top-pop">
+                        <button class="icon-btn" type="button" data-pop="notes" aria-label="Notifications">
+                            <?= admin_icon('bell') ?>
+                            <?php if ($noteCount): ?><span class="note-count"><?= (int) $noteCount ?></span><?php endif; ?>
+                        </button>
+                        <div class="pop-panel" data-pop-panel="notes" hidden>
+                            <strong>Notifications</strong>
+                            <?php if (!$notifications): ?>
+                                <p class="muted">You are all caught up.</p>
+                            <?php else: ?>
+                                <?php foreach ($notifications as $note): ?>
+                                    <a class="note-item tone-<?= e($note['tone']) ?>" href="<?= e($note['href']) ?>">
+                                        <span><?= e($note['title']) ?></span>
+                                        <small><?= e($note['detail']) ?></small>
+                                    </a>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <div class="top-pop">
+                        <button class="avatar-btn" type="button" data-pop="user">
+                            <span class="avatar"><?= e(strtoupper(substr((string) ($user['full_name'] ?: $user['username'] ?? 'A'), 0, 1))) ?></span>
+                        </button>
+                        <div class="pop-panel pop-user" data-pop-panel="user" hidden>
+                            <strong><?= e($user['full_name'] ?: ($user['username'] ?? 'Admin')) ?></strong>
+                            <small><?= e(ucfirst((string) ($user['role'] ?? 'staff'))) ?></small>
+                            <a href="<?= e(url()) ?>" target="_blank" rel="noopener">View shop</a>
+                            <?php if (Auth::can('settings.manage')): ?>
+                                <a href="<?= e(url('admin/settings')) ?>">Settings</a>
+                            <?php endif; ?>
+                            <form method="post" action="<?= e(url('admin/logout')) ?>">
+                                <?= Csrf::field() ?>
+                                <button type="submit">Log out</button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
             </header>
             <div class="admin-content">
@@ -104,13 +152,12 @@ $showPageTitle = current_path() !== '/admin';
                         <?php if ($error): ?><div class="flash flash-err"><?= e($error) ?></div><?php endif; ?>
                     </div>
                 <?php endif; ?>
-                <?php if ($showPageTitle): ?>
-                    <h1 class="page-title"><?= e($title ?? 'Admin') ?></h1>
-                <?php endif; ?>
                 <?php require ROOT_PATH . '/app/views/' . $content_template . '.php'; ?>
             </div>
         </div>
     </div>
+    <div class="admin-backdrop" data-drawer-close hidden></div>
     <script src="<?= e(asset('js/app.js')) ?>"></script>
+    <script src="<?= e(asset('js/admin.js') . '?v=' . (is_file($adminJs) ? (string) filemtime($adminJs) : '1')) ?>"></script>
 </body>
 </html>

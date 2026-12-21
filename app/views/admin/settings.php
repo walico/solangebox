@@ -40,6 +40,16 @@
         <label>Low-stock line
             <input type="number" name="low_stock_threshold" min="0" max="999" value="<?= e((string) ($settings['low_stock_threshold'] ?? '5')) ?>">
         </label>
+        <label>Monthly target
+            <input type="number" name="monthly_target" min="0" value="<?= e((string) ($settings['monthly_target'] ?? '0')) ?>">
+        </label>
+        <label>Default product type
+            <select name="default_product_type">
+                <?php foreach (product_types() as $key => $label): ?>
+                    <option value="<?= e($key) ?>" <?= ($settings['default_product_type'] ?? 'general') === $key ? 'selected' : '' ?>><?= e($label) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </label>
     </div>
     <p class="muted">Products at or below the low-stock line show up on the dashboard. Payments stay in sandbox mode until a live gateway is connected.</p>
     <button class="btn btn-gold" type="submit">Save settings</button>

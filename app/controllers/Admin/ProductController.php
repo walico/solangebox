@@ -6,12 +6,22 @@ final class AdminProductController
 {
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         $q = (string) ($_GET['q'] ?? '');
         $status = (string) ($_GET['status'] ?? '');
         $stock = (string) ($_GET['stock'] ?? '');
+        $brandId = (int) ($_GET['brand_id'] ?? 0);
+        $type = (string) ($_GET['product_type'] ?? '');
         $threshold = low_stock_threshold();
         $filters = ['q' => $q];
+        if ($brandId > 0) {
+            $filters['brand_id'] = $brandId;
+        }
+        if ($type !== '' && isset(product_types()[$type])) {
+            $filters['product_type'] = $type;
+        } else {
+            $type = '';
+        }
         if (in_array($status, ['active', 'hidden'], true)) {
             $filters['status'] = $status;
         } else {
@@ -31,16 +41,20 @@ final class AdminProductController
             'status' => $status,
             'stock' => $stock,
             'threshold' => $threshold,
+            'brand_id' => $brandId,
+            'product_type' => $type,
+            'brands' => BrandService::all(),
         ]);
     }
 
     public function create(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         layout('admin', 'admin/products/form', [
             'title' => 'Add product',
             'product' => null,
             'categories' => ProductService::categories(),
+            'brands' => BrandService::all(),
             'images' => [],
             'variants' => [],
             'specs' => [],
@@ -49,8 +63,13 @@ final class AdminProductController
 
     public function store(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         Csrf::verify();
+        $maxProducts = (int) (Shop::plan()['max_products'] ?? -1);
+        if ($maxProducts >= 0 && ProductService::count() >= $maxProducts) {
+            flash('error', 'This package has reached its product limit. Upgrade the package or remove a product.');
+            redirect('admin/products');
+        }
         $data = $this->payload();
         $data['slug'] = ProductService::uniqueSlug($data['slug'] ?: $data['name']);
 
@@ -68,7 +87,7 @@ final class AdminProductController
 
     public function edit(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         $product = ProductService::find((int) $id);
         if (!$product) {
             http_response_code(404);
@@ -79,6 +98,7 @@ final class AdminProductController
             'title' => 'Edit product',
             'product' => $product,
             'categories' => ProductService::categories(),
+            'brands' => BrandService::all(),
             'images' => ProductService::images((int) $product['id']),
             'variants' => ProductService::variants((int) $product['id']),
             'specs' => ProductService::specs((int) $product['id']),
@@ -87,7 +107,7 @@ final class AdminProductController
 
     public function update(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         Csrf::verify();
         $product = ProductService::find((int) $id);
         if (!$product) {
@@ -109,7 +129,7 @@ final class AdminProductController
 
     public function destroy(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         Csrf::verify();
         ProductService::delete((int) $id);
         flash('success', 'Product deleted.');
@@ -118,7 +138,7 @@ final class AdminProductController
 
     public function deleteImage(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('products.manage');
         Csrf::verify();
         $imageId = (int) ($_POST['image_id'] ?? 0);
         ProductService::deleteImage($imageId, (int) $id);
@@ -137,6 +157,17 @@ final class AdminProductController
             'sale_price' => trim((string) ($_POST['sale_price'] ?? '')),
             'stock' => (int) ($_POST['stock'] ?? 0),
             'status' => ($_POST['status'] ?? 'active') === 'hidden' ? 'hidden' : 'active',
+            'brand_id' => (int) ($_POST['brand_id'] ?? 0),
+            'sku' => trim((string) ($_POST['sku'] ?? '')),
+            'barcode' => trim((string) ($_POST['barcode'] ?? '')),
+            'product_type' => (string) ($_POST['product_type'] ?? 'general'),
+            'unit' => (string) ($_POST['unit'] ?? 'pcs'),
+            'cost_price' => trim((string) ($_POST['cost_price'] ?? '')),
+            'weight_grams' => trim((string) ($_POST['weight_grams'] ?? '')),
+            'expiry_date' => trim((string) ($_POST['expiry_date'] ?? '')),
+            'warranty_months' => trim((string) ($_POST['warranty_months'] ?? '')),
+            'option1_label' => trim((string) ($_POST['option1_label'] ?? 'Size')),
+            'option2_label' => trim((string) ($_POST['option2_label'] ?? 'Colour')),
         ];
     }
 

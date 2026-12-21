@@ -11,17 +11,28 @@ date_default_timezone_set((string) ($GLOBALS['app_config']['timezone'] ?? 'UTC')
 
 require APP_PATH . '/helpers.php';
 require APP_PATH . '/Core/Shop.php';
+require APP_PATH . '/Permissions.php';
+require APP_PATH . '/Migrate.php';
 require APP_PATH . '/db.php';
 require APP_PATH . '/Router.php';
 require APP_PATH . '/Csrf.php';
 require APP_PATH . '/Auth.php';
+require APP_PATH . '/SuperAuth.php';
 require APP_PATH . '/Cart.php';
 require APP_PATH . '/Upload.php';
 require APP_PATH . '/models/AdminUser.php';
+require APP_PATH . '/models/SuperAdminUser.php';
+require APP_PATH . '/models/Plan.php';
 require APP_PATH . '/models/Setting.php';
+require APP_PATH . '/Services/DiscountService.php';
 require APP_PATH . '/Services/ProductService.php';
 require APP_PATH . '/Services/OrderService.php';
 require APP_PATH . '/Services/TenantService.php';
+require APP_PATH . '/Services/ReportService.php';
+require APP_PATH . '/Services/PlatformReportService.php';
+require APP_PATH . '/Services/NotificationService.php';
+require APP_PATH . '/Services/BrandService.php';
+require APP_PATH . '/Services/ShopAdminService.php';
 require APP_PATH . '/Api/PublicApi.php';
 require APP_PATH . '/Api/ApiClient.php';
 require APP_PATH . '/Api/Storefront.php';
@@ -42,6 +53,16 @@ require APP_PATH . '/controllers/Admin/OrderController.php';
 require APP_PATH . '/controllers/Admin/CustomerController.php';
 require APP_PATH . '/controllers/Admin/InventoryController.php';
 require APP_PATH . '/controllers/Admin/SettingController.php';
+require APP_PATH . '/controllers/Admin/BrandController.php';
+require APP_PATH . '/controllers/Admin/DiscountController.php';
+require APP_PATH . '/controllers/Admin/ReportController.php';
+require APP_PATH . '/controllers/Admin/UserController.php';
+require APP_PATH . '/controllers/Admin/SearchController.php';
+require APP_PATH . '/controllers/Super/AuthController.php';
+require APP_PATH . '/controllers/Super/DashboardController.php';
+require APP_PATH . '/controllers/Super/ShopController.php';
+require APP_PATH . '/controllers/Super/PlanController.php';
+require APP_PATH . '/controllers/Super/SettingController.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_name('shoppane');

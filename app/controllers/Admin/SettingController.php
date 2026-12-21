@@ -6,7 +6,7 @@ final class AdminSettingController
 {
     public function edit(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('settings.manage');
         layout('admin', 'admin/settings', [
             'title' => 'Settings',
             'settings' => Setting::all(),
@@ -15,7 +15,7 @@ final class AdminSettingController
 
     public function update(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('settings.manage');
         Csrf::verify();
         $threshold = (int) ($_POST['low_stock_threshold'] ?? 5);
         $symbol = trim((string) ($_POST['currency_symbol'] ?? ''));
@@ -38,6 +38,10 @@ final class AdminSettingController
             'about' => trim((string) ($_POST['about'] ?? '')),
             'currency_symbol' => $symbol !== '' ? $symbol : 'MK',
             'low_stock_threshold' => (string) max(0, min(999, $threshold)),
+            'monthly_target' => (string) max(0, (int) ($_POST['monthly_target'] ?? 0)),
+            'default_product_type' => isset(product_types()[(string) ($_POST['default_product_type'] ?? '')])
+                ? (string) $_POST['default_product_type']
+                : 'general',
             'payment_mode' => 'sandbox',
         ]);
         flash('success', 'Settings saved.');

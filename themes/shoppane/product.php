@@ -1,7 +1,7 @@
 <?php
-$onSale = !empty($product['sale_price']) && (int) $product['sale_price'] < (int) $product['price'];
+$price = (int) ($product['display_price'] ?? (!empty($product['sale_price']) ? $product['sale_price'] : $product['price']));
+$onSale = !empty($product['on_sale']) || $price < (int) $product['price'];
 $main = $images[0]['path'] ?? null;
-$price = $onSale ? (int) $product['sale_price'] : (int) $product['price'];
 $stock = (int) ($product['stock'] ?? 0);
 $address = trim(preg_replace('/\s+/', ' ', (string) setting('address')) ?? '');
 $pickup = $address !== '' ? $address : (string) setting('shop_name', 'Kaleki');
@@ -36,6 +36,9 @@ $similar = $similar ?? [];
                     <span class="buy-was"><?= e(money($product['price'])) ?></span>
                 <?php endif; ?>
                 <span><?= e(money($price)) ?></span>
+                <?php if (!empty($product['is_flash']) && !empty($product['flash_ends_at'])): ?>
+                    <span class="muted">Flash sale ends <?= e($product['flash_ends_at']) ?></span>
+                <?php endif; ?>
             </p>
             <p class="star-row" aria-label="5 stars">
                 <span aria-hidden="true">★★★★★</span>
@@ -50,7 +53,7 @@ $similar = $similar ?? [];
                     <label>
                         Option
                         <select name="variant_id" required>
-                            <option value="">Choose size / colour</option>
+                            <option value="">Choose <?= e(option_prompt($product)) ?></option>
                             <?php foreach ($variants as $variant): ?>
                                 <?php
                                 $label = variant_label($variant);

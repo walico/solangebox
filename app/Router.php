@@ -49,6 +49,10 @@ final class Router
             json_response(['error' => 'Not found'], 404);
         }
         if (is_platform()) {
+            if (str_starts_with($path, '/superadmin') && SuperAuth::check()) {
+                layout('superadmin', 'superadmin/404', ['title' => 'Not found']);
+                return;
+            }
             layout('platform', 'platform/404', [
                 'title' => 'Page not found',
                 'platform_name' => (string) config('platform.name', 'ShopPane'),

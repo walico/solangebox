@@ -1,12 +1,14 @@
 <?php
-$productQuery = static function (array $overrides) use ($q, $status, $stock): string {
+$productQuery = static function (array $overrides) use ($q, $status, $stock, $brand_id, $product_type): string {
     $params = array_filter([
         'q' => $q,
         'status' => $status,
         'stock' => $stock,
-    ], static fn ($value) => $value !== '');
+        'brand_id' => $brand_id ?: '',
+        'product_type' => $product_type,
+    ], static fn ($value) => $value !== '' && $value !== 0);
     foreach ($overrides as $key => $value) {
-        if ($value === '') {
+        if ($value === '' || $value === 0) {
             unset($params[$key]);
         } else {
             $params[$key] = $value;
@@ -20,7 +22,19 @@ $productQuery = static function (array $overrides) use ($q, $status, $stock): st
     <form method="get" action="<?= e(url('admin/products')) ?>">
         <?php if ($status !== ''): ?><input type="hidden" name="status" value="<?= e($status) ?>"><?php endif; ?>
         <?php if ($stock !== ''): ?><input type="hidden" name="stock" value="<?= e($stock) ?>"><?php endif; ?>
-        <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search products">
+        <input type="search" name="q" value="<?= e($q) ?>" placeholder="Search name, SKU, or barcode">
+        <select name="brand_id">
+            <option value="">All brands</option>
+            <?php foreach ($brands as $brand): ?>
+                <option value="<?= (int) $brand['id'] ?>" <?= (int) $brand_id === (int) $brand['id'] ? 'selected' : '' ?>><?= e($brand['name']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <select name="product_type">
+            <option value="">All types</option>
+            <?php foreach (product_types() as $key => $label): ?>
+                <option value="<?= e($key) ?>" <?= $product_type === $key ? 'selected' : '' ?>><?= e($label) ?></option>
+            <?php endforeach; ?>
+        </select>
         <button class="btn btn-ghost" type="submit">Search</button>
     </form>
     <a class="btn btn-gold" href="<?= e(url('admin/products/new')) ?>">Add product</a>
@@ -35,19 +49,21 @@ $productQuery = static function (array $overrides) use ($q, $status, $stock): st
 
 <table class="data">
     <thead>
-        <tr><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr>
+        <tr><th>Product</th><th>SKU</th><th>Brand</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr>
     </thead>
     <tbody>
         <?php if (!$products): ?>
-            <tr><td colspan="6" class="empty">No products match this view.</td></tr>
+            <tr><td colspan="8" class="empty">No products match this view.</td></tr>
         <?php endif; ?>
         <?php foreach ($products as $product): ?>
             <tr>
-                <td><?= e($product['name']) ?></td>
+                <td><?= e($product['name']) ?><br><span class="muted"><?= e(product_types()[$product['product_type'] ?? 'general'] ?? 'General') ?></span></td>
+                <td><?= e($product['sku'] ?: '—') ?></td>
+                <td><?= e($product['brand_name'] ?? '—') ?></td>
                 <td><?= e($product['category_name']) ?></td>
                 <td>
-                    <?= e(money($product['sale_price'] ?: $product['price'])) ?>
-                    <?php if ($product['sale_price']): ?><span class="muted"><?= e(money($product['price'])) ?></span><?php endif; ?>
+                    <?= e(money($product['display_price'] ?? ($product['sale_price'] ?: $product['price']))) ?>
+                    <?php if (!empty($product['compare_price'])): ?><span class="muted"><?= e(money($product['compare_price'])) ?></span><?php endif; ?>
                 </td>
                 <td class="<?= e(stock_class((int) $product['stock'])) ?>"><?= (int) $product['stock'] ?></td>
                 <td><?= e($product['status']) ?></td>

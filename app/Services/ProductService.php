@@ -7,27 +7,29 @@ final class ProductService
     public static function find(int $id): ?array
     {
         $stmt = db()->prepare(
-            'SELECT p.*, c.name AS category_name, c.slug AS category_slug
+            'SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
+             LEFT JOIN brands b ON b.id = p.brand_id
              WHERE p.id = :id'
         );
         $stmt->execute(['id' => $id]);
         $row = $stmt->fetch();
-        return $row ?: null;
+        return $row ? DiscountService::decorate($row) : null;
     }
 
     public static function findBySlug(string $slug): ?array
     {
         $stmt = db()->prepare(
-            'SELECT p.*, c.name AS category_name, c.slug AS category_slug
+            'SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
+             LEFT JOIN brands b ON b.id = p.brand_id
              WHERE p.slug = :slug'
         );
         $stmt->execute(['slug' => $slug]);
         $row = $stmt->fetch();
-        return $row ?: null;
+        return $row ? DiscountService::decorate($row) : null;
     }
 
     public static function paginate(array $filters = []): array
@@ -44,16 +46,23 @@ final class ProductService
     public static function catalog(array $filters = []): array
     {
         [$where, $params, $order] = self::constraints($filters);
-        $sql = 'SELECT p.*, c.name AS category_name, c.slug AS category_slug,
+        $sql = 'SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name,
                        COALESCE(p.sale_price, p.price) AS effective_price
                 FROM products p
                 JOIN categories c ON c.id = p.category_id
+                LEFT JOIN brands b ON b.id = p.brand_id
                 WHERE ' . $where . '
                 ORDER BY ' . $order;
 
         $stmt = db()->prepare($sql);
         $stmt->execute($params);
-        return $stmt->fetchAll();
+        $rows = $stmt->fetchAll();
+        foreach ($rows as &$row) {
+            $row = DiscountService::decorate($row);
+            $row['effective_price'] = (int) $row['display_price'];
+        }
+        unset($row);
+        return $rows;
     }
 
     /** @return array{min:int,max:int} */
@@ -172,14 +181,32 @@ final class ProductService
             $where[] = 'p.category_id IN (' . implode(',', $placeholders) . ')';
         }
         if (!empty($filters['q'])) {
-            $where[] = '(p.name LIKE :q OR p.description LIKE :q)';
+            $where[] = '(p.name LIKE :q OR p.description LIKE :q OR IFNULL(p.sku, \'\') LIKE :q OR IFNULL(p.barcode, \'\') LIKE :q)';
             $params['q'] = '%' . $filters['q'] . '%';
+        }
+        if (!empty($filters['brand_id'])) {
+            $where[] = 'p.brand_id = :brand_id';
+            $params['brand_id'] = (int) $filters['brand_id'];
+        }
+        if (!empty($filters['product_type'])) {
+            $where[] = 'p.product_type = :product_type';
+            $params['product_type'] = (string) $filters['product_type'];
+        }
+        if (!empty($filters['category_id'])) {
+            $where[] = 'p.category_id = :category_id';
+            $params['category_id'] = (int) $filters['category_id'];
         }
         if (!empty($filters['in_stock'])) {
             $where[] = 'p.stock > 0';
         }
         if (!empty($filters['on_sale'])) {
-            $where[] = 'p.sale_price IS NOT NULL AND p.sale_price < p.price';
+            $where[] = '(p.sale_price IS NOT NULL AND p.sale_price < p.price OR EXISTS (
+                SELECT 1 FROM discounts d
+                WHERE d.active = 1
+                  AND (d.starts_at IS NULL OR d.starts_at = \'\' OR d.starts_at <= datetime(\'now\'))
+                  AND (d.ends_at IS NULL OR d.ends_at = \'\' OR d.ends_at >= datetime(\'now\'))
+                  AND (d.scope = \'all\' OR (d.scope = \'product\' AND d.scope_id = p.id) OR (d.scope = \'category\' AND d.scope_id = p.category_id))
+            ))';
         }
         $effective = 'CAST((CASE WHEN p.sale_price IS NOT NULL AND p.sale_price != \'\' THEN p.sale_price ELSE p.price END) AS INTEGER)';
         if (isset($filters['min_price'])) {
@@ -223,9 +250,10 @@ final class ProductService
     {
         $limit = max(1, $limit);
         $stmt = db()->prepare(
-            'SELECT p.*, c.name AS category_name, c.slug AS category_slug
+            'SELECT p.*, c.name AS category_name, c.slug AS category_slug, b.name AS brand_name
              FROM products p
              JOIN categories c ON c.id = p.category_id
+             LEFT JOIN brands b ON b.id = p.brand_id
              WHERE p.status = :status
              ORDER BY p.created_at DESC, p.id DESC
              LIMIT ' . $limit
@@ -233,6 +261,7 @@ final class ProductService
         $stmt->execute(['status' => 'active']);
         $rows = $stmt->fetchAll();
         foreach ($rows as &$row) {
+            $row = DiscountService::decorate($row);
             $row['images'] = self::images((int) $row['id']);
         }
         unset($row);
@@ -300,41 +329,65 @@ final class ProductService
     public static function create(array $data): int
     {
         $stmt = db()->prepare(
-            'INSERT INTO products (category_id, name, slug, description, price, sale_price, stock, status)
-             VALUES (:category_id, :name, :slug, :description, :price, :sale_price, :stock, :status)'
+            'INSERT INTO products (
+                category_id, brand_id, name, slug, description, price, sale_price, cost_price, stock,
+                sku, barcode, product_type, unit, weight_grams, expiry_date, warranty_months,
+                option1_label, option2_label, status
+             ) VALUES (
+                :category_id, :brand_id, :name, :slug, :description, :price, :sale_price, :cost_price, :stock,
+                :sku, :barcode, :product_type, :unit, :weight_grams, :expiry_date, :warranty_months,
+                :option1_label, :option2_label, :status
+             )'
         );
-        $stmt->execute([
-            'category_id' => (int) $data['category_id'],
-            'name' => $data['name'],
-            'slug' => $data['slug'],
-            'description' => $data['description'] ?? '',
-            'price' => (int) $data['price'],
-            'sale_price' => $data['sale_price'] !== '' && $data['sale_price'] !== null ? (int) $data['sale_price'] : null,
-            'stock' => (int) ($data['stock'] ?? 0),
-            'status' => $data['status'] ?? 'active',
-        ]);
+        $stmt->execute(self::productBind($data));
         return (int) db()->lastInsertId();
     }
 
     public static function update(int $id, array $data): void
     {
-        $stmt = db()->prepare(
+        $payload = self::productBind($data);
+        $payload['id'] = $id;
+        db()->prepare(
             'UPDATE products
-             SET category_id = :category_id, name = :name, slug = :slug, description = :description,
-                 price = :price, sale_price = :sale_price, stock = :stock, status = :status
+             SET category_id = :category_id, brand_id = :brand_id, name = :name, slug = :slug,
+                 description = :description, price = :price, sale_price = :sale_price, cost_price = :cost_price,
+                 stock = :stock, sku = :sku, barcode = :barcode, product_type = :product_type, unit = :unit,
+                 weight_grams = :weight_grams, expiry_date = :expiry_date, warranty_months = :warranty_months,
+                 option1_label = :option1_label, option2_label = :option2_label, status = :status
              WHERE id = :id'
-        );
-        $stmt->execute([
-            'id' => $id,
+        )->execute($payload);
+    }
+
+    /** @return array<string, mixed> */
+    private static function productBind(array $data): array
+    {
+        $types = array_keys(product_types());
+        $units = array_keys(product_units());
+        $type = (string) ($data['product_type'] ?? 'general');
+        $unit = (string) ($data['unit'] ?? 'pcs');
+        $sale = $data['sale_price'] ?? '';
+        $cost = $data['cost_price'] ?? '';
+        return [
             'category_id' => (int) $data['category_id'],
+            'brand_id' => !empty($data['brand_id']) ? (int) $data['brand_id'] : null,
             'name' => $data['name'],
             'slug' => $data['slug'],
             'description' => $data['description'] ?? '',
             'price' => (int) $data['price'],
-            'sale_price' => $data['sale_price'] !== '' && $data['sale_price'] !== null ? (int) $data['sale_price'] : null,
+            'sale_price' => $sale !== '' && $sale !== null ? (int) $sale : null,
+            'cost_price' => $cost !== '' && $cost !== null ? (int) $cost : null,
             'stock' => (int) ($data['stock'] ?? 0),
+            'sku' => trim((string) ($data['sku'] ?? '')) ?: null,
+            'barcode' => trim((string) ($data['barcode'] ?? '')) ?: null,
+            'product_type' => in_array($type, $types, true) ? $type : 'general',
+            'unit' => in_array($unit, $units, true) ? $unit : 'pcs',
+            'weight_grams' => ($data['weight_grams'] ?? '') !== '' && $data['weight_grams'] !== null ? (int) $data['weight_grams'] : null,
+            'expiry_date' => trim((string) ($data['expiry_date'] ?? '')) ?: null,
+            'warranty_months' => ($data['warranty_months'] ?? '') !== '' && $data['warranty_months'] !== null ? (int) $data['warranty_months'] : null,
+            'option1_label' => trim((string) ($data['option1_label'] ?? 'Size')) ?: 'Size',
+            'option2_label' => trim((string) ($data['option2_label'] ?? 'Colour')) ?: 'Colour',
             'status' => $data['status'] ?? 'active',
-        ]);
+        ];
     }
 
     public static function addImages(int $productId, array $paths): void
@@ -373,8 +426,8 @@ final class ProductService
     {
         db()->prepare('DELETE FROM product_variants WHERE product_id = :id')->execute(['id' => $productId]);
         $stmt = db()->prepare(
-            'INSERT INTO product_variants (product_id, size, color, extra_price, stock)
-             VALUES (:product_id, :size, :color, :extra_price, :stock)'
+            'INSERT INTO product_variants (product_id, size, color, sku, barcode, extra_price, stock)
+             VALUES (:product_id, :size, :color, :sku, :barcode, :extra_price, :stock)'
         );
         foreach ($variants as $variant) {
             $size = trim((string) ($variant['size'] ?? ''));
@@ -386,6 +439,8 @@ final class ProductService
                 'product_id' => $productId,
                 'size' => $size !== '' ? $size : null,
                 'color' => $color !== '' ? $color : null,
+                'sku' => trim((string) ($variant['sku'] ?? '')) ?: null,
+                'barcode' => trim((string) ($variant['barcode'] ?? '')) ?: null,
                 'extra_price' => (int) ($variant['extra_price'] ?? 0),
                 'stock' => (int) ($variant['stock'] ?? 0),
             ]);

@@ -6,7 +6,7 @@ final class AdminCustomerController
 {
     public function index(): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('customers.view');
         $q = trim((string) ($_GET['q'] ?? ''));
         layout('admin', 'admin/customers/index', [
             'title' => 'Customers',
@@ -18,7 +18,7 @@ final class AdminCustomerController
 
     public function show(string $id): void
     {
-        Auth::requireLogin();
+        Auth::requirePermission('customers.view');
         $customer = Customer::find((int) $id);
         if (!$customer) {
             http_response_code(404);

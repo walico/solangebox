@@ -13,11 +13,19 @@ Pretty URLs have no `.php` extension (`/cart`, `/product/gold-hoop-earrings`, `/
 
 ## Admin
 
-- URL: [http://localhost/solangebox/admin/login](http://localhost/solangebox/admin/login)
+Shop admin (Kaleki demo):
+
+- URL: [http://kaleki.localhost/solangebox/admin/login](http://kaleki.localhost/solangebox/admin/login)
 - Username: `admin`
 - Password: `solangebox`
 
-Change this password before you put the shop on a public server.
+Platform owner:
+
+- URL: [http://localhost/solangebox/superadmin/login](http://localhost/solangebox/superadmin/login)
+- Username: `superadmin`
+- Password: `shoppane`
+
+Change these passwords before you put the shop on a public server.
 
 ## Payments
 
