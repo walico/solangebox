@@ -28,6 +28,8 @@ final class ApiClient
             'Accept: application/json',
             'X-Shop-Client: storefront',
         ];
+        $loopback = false;
+        $url = self::loopbackUrl($url, $headers, $loopback);
         $cookie = self::cookieHeader();
         if ($cookie !== '') {
             $headers[] = 'Cookie: ' . $cookie;
@@ -49,7 +51,7 @@ final class ApiClient
         }
 
         try {
-            $context = stream_context_create([
+            $options = [
                 'http' => [
                     'method' => $method,
                     'header' => implode("\r\n", $headers),
@@ -57,7 +59,14 @@ final class ApiClient
                     'ignore_errors' => true,
                     'timeout' => 15,
                 ],
-            ]);
+            ];
+            if ($loopback) {
+                $options['ssl'] = [
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                ];
+            }
+            $context = stream_context_create($options);
             $raw = @file_get_contents($url, false, $context);
             $status = self::status($http_response_header ?? []);
         } finally {
@@ -75,6 +84,44 @@ final class ApiClient
             'status' => $status,
             'data' => is_array($decoded) ? $decoded : [],
         ];
+    }
+
+    /**
+     * Browsers resolve *.localhost to loopback. Windows does not, so a
+     * storefront request to its own API fails name lookup. Connect to
+     * 127.0.0.1 and keep the original Host so the shop still resolves.
+     *
+     * @param list<string> $headers
+     */
+    private static function loopbackUrl(string $url, array &$headers, bool &$loopback): string
+    {
+        $parts = parse_url($url);
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        if ($host === '' || !self::needsLoopback($host)) {
+            return $url;
+        }
+
+        $loopback = true;
+        $port = isset($parts['port']) ? (int) $parts['port'] : 0;
+        $headers[] = 'Host: ' . $host . ($port > 0 ? ':' . $port : '');
+
+        $scheme = (string) ($parts['scheme'] ?? 'http');
+        $path = (string) ($parts['path'] ?? '/');
+        $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+
+        return $scheme . '://127.0.0.1' . ($port > 0 ? ':' . $port : '') . $path . $query;
+    }
+
+    private static function needsLoopback(string $host): bool
+    {
+        if ($host === 'localhost' || str_ends_with($host, '.localhost')) {
+            return true;
+        }
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            return false;
+        }
+
+        return gethostbyname($host) === $host;
     }
 
     private static function cookieHeader(): string
