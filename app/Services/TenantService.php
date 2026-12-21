@@ -17,12 +17,14 @@ final class TenantService
     public static function create(array $input): array
     {
         $shopName = trim((string) ($input['shop_name'] ?? ''));
-        $slug = self::normalizeSlug((string) ($input['slug'] ?? ''), $shopName);
+        $slug = self::uniqueSlug((string) ($input['slug'] ?? ''), $shopName);
         $username = trim((string) ($input['username'] ?? ''));
         $password = (string) ($input['password'] ?? '');
         $confirm = (string) ($input['password_confirm'] ?? $password);
         $adminName = trim((string) ($input['admin_name'] ?? ''));
+        $phone = trim((string) ($input['phone'] ?? ''));
         $email = trim((string) ($input['email'] ?? ''));
+        $website = self::normalizeWebsite((string) ($input['website'] ?? ''));
         $industry = trim((string) ($input['industry'] ?? ''));
         $country = trim((string) ($input['country'] ?? ''));
         $about = trim((string) ($input['about'] ?? ''));
@@ -41,8 +43,15 @@ final class TenantService
         if ($adminName === '' || mb_strlen($adminName) > 80) {
             $errors[] = 'Enter the admin name.';
         }
+        $phoneDigits = preg_replace('/\D+/', '', $phone) ?? '';
+        if (strlen($phoneDigits) < 7 || strlen($phoneDigits) > 15) {
+            $errors[] = 'Enter a phone number.';
+        }
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Enter a valid admin email.';
+        }
+        if ($website !== '' && !filter_var($website, FILTER_VALIDATE_URL)) {
+            $errors[] = 'Enter a valid website link, or leave it blank.';
         }
         if ($shopName === '' || mb_strlen($shopName) > 80) {
             $errors[] = 'Enter a shop name of up to 80 characters.';
@@ -73,14 +82,13 @@ final class TenantService
         $baseDomain = strtolower(trim((string) config('platform.tenant_base_domain', 'localhost')));
         $host = $slug . '.' . $baseDomain;
         $dbFile = $slug . '.sqlite';
-        $theme = (string) config('platform.default_theme', 'solange');
+        $theme = (string) config('platform.default_theme', 'shoppane');
 
         $central = Shop::central();
-        if (self::slugTaken($central, $slug)) {
-            throw new InvalidArgumentException('That subdomain is already taken.');
-        }
-        if (self::hostTaken($central, $host)) {
-            throw new InvalidArgumentException('That shop address is already in use.');
+        if (self::slugTaken($central, $slug) || self::hostTaken($central, $host)) {
+            $slug = self::uniqueSlug($slug, $shopName);
+            $host = $slug . '.' . $baseDomain;
+            $dbFile = $slug . '.sqlite';
         }
 
         $planId = self::defaultPlanId($central);
@@ -117,7 +125,9 @@ final class TenantService
         try {
             self::provisionShopDatabase($dbFile, $shopName, $username, $password, [
                 'admin_name' => $adminName,
+                'phone' => $phone,
                 'email' => $email,
+                'website' => $website,
                 'industry' => $industry,
                 'country' => $country,
                 'about' => $about !== '' ? $about : $shopName . ' is ready for its first products.',
@@ -149,6 +159,18 @@ final class TenantService
         ];
     }
 
+    public static function normalizeWebsite(string $website): string
+    {
+        $website = trim($website);
+        if ($website === '') {
+            return '';
+        }
+        if (!preg_match('#^https?://#i', $website)) {
+            $website = 'https://' . $website;
+        }
+        return $website;
+    }
+
     public static function normalizeSlug(string $slug, string $fallbackName = ''): string
     {
         $value = $slug !== '' ? $slug : $fallbackName;
@@ -159,6 +181,33 @@ final class TenantService
             $value = rtrim(substr($value, 0, 40), '-');
         }
         return $value;
+    }
+
+    public static function uniqueSlug(string $slug, string $fallbackName = ''): string
+    {
+        $base = self::normalizeSlug($slug, $fallbackName);
+        if ($base === '') {
+            $base = 'shop';
+        }
+
+        $central = Shop::central();
+        $baseDomain = strtolower(trim((string) config('platform.tenant_base_domain', 'localhost')));
+        $candidate = $base;
+        $n = 2;
+        while (
+            self::isReserved($candidate)
+            || self::slugTaken($central, $candidate)
+            || self::hostTaken($central, $candidate . '.' . $baseDomain)
+        ) {
+            $suffix = '-' . $n;
+            $candidate = rtrim(substr($base, 0, max(1, 40 - strlen($suffix))), '-') . $suffix;
+            $n += 1;
+            if ($n > 1000) {
+                throw new RuntimeException('Could not assign a shop address. Please try again.');
+            }
+        }
+
+        return $candidate;
     }
 
     public static function isReserved(string $slug): bool
@@ -242,6 +291,8 @@ final class TenantService
             'payment_mode' => 'sandbox',
             'about' => $profile['about'] ?? ($shopName . ' is ready for its first products.'),
             'email' => $profile['email'] ?? '',
+            'phone' => $profile['phone'] ?? '',
+            'website' => $profile['website'] ?? '',
             'admin_name' => $profile['admin_name'] ?? '',
             'industry' => $profile['industry'] ?? '',
             'country' => $profile['country'] ?? '',

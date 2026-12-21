@@ -51,7 +51,7 @@ final class Router
         if (is_platform()) {
             layout('platform', 'platform/404', [
                 'title' => 'Page not found',
-                'platform_name' => (string) config('platform.name', 'Solange'),
+                'platform_name' => (string) config('platform.name', 'ShopPane'),
             ]);
             return;
         }

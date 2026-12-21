@@ -112,7 +112,7 @@ final class Shop
         )->execute([
             'slug' => 'kaleki',
             'name' => 'Kaleki',
-            'theme' => 'solange',
+            'theme' => 'shoppane',
             'db_file' => 'solangebox.sqlite',
             'status' => 'active',
             'plan_id' => $planId,
@@ -161,7 +161,7 @@ final class Shop
 
         $pdo->prepare(
             "UPDATE shops
-             SET slug = 'kaleki', name = 'Kaleki', theme = 'solange', db_file = 'solangebox.sqlite', status = 'active'
+             SET slug = 'kaleki', name = 'Kaleki', theme = 'shoppane', db_file = 'solangebox.sqlite', status = 'active'
              WHERE id = :id"
         )->execute(['id' => $shopId]);
 

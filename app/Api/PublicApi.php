@@ -85,7 +85,7 @@ final class PublicApi
     public function settings(): void
     {
         $keys = [
-            'shop_name', 'tagline', 'phone', 'whatsapp', 'facebook', 'email',
+            'shop_name', 'tagline', 'phone', 'whatsapp', 'facebook', 'email', 'website',
             'address', 'instagram', 'currency', 'currency_symbol', 'about', 'logo',
         ];
         $settings = [];

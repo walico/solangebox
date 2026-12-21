@@ -6,8 +6,14 @@
     <label>Tagline
         <input type="text" name="tagline" value="<?= e($settings['tagline'] ?? '') ?>">
     </label>
+    <label>Contact name
+        <input type="text" name="admin_name" value="<?= e($settings['admin_name'] ?? '') ?>">
+    </label>
     <label>Phone
         <input type="text" name="phone" value="<?= e($settings['phone'] ?? '') ?>">
+    </label>
+    <label>Website
+        <input type="text" name="website" value="<?= e($settings['website'] ?? '') ?>" placeholder="https://">
     </label>
     <label>WhatsApp
         <input type="text" name="whatsapp" value="<?= e($settings['whatsapp'] ?? '') ?>">

@@ -9,7 +9,7 @@ final class SignupController
         $base = (string) config('platform.tenant_base_domain', 'localhost');
         layout('setup', 'platform/signup', [
             'title' => 'Setup your shop',
-            'platform_name' => (string) config('platform.name', 'Solange'),
+            'platform_name' => (string) config('platform.name', 'ShopPane'),
             'tenant_base_domain' => $base,
         ]);
     }
@@ -20,7 +20,9 @@ final class SignupController
 
         $payload = [
             'admin_name' => trim((string) ($_POST['admin_name'] ?? '')),
+            'phone' => trim((string) ($_POST['phone'] ?? '')),
             'email' => trim((string) ($_POST['email'] ?? '')),
+            'website' => trim((string) ($_POST['website'] ?? '')),
             'username' => trim((string) ($_POST['username'] ?? '')),
             'password' => (string) ($_POST['password'] ?? ''),
             'password_confirm' => (string) ($_POST['password_confirm'] ?? ''),
@@ -34,7 +36,9 @@ final class SignupController
 
         remember_old([
             'admin_name' => $payload['admin_name'],
+            'phone' => $payload['phone'],
             'email' => $payload['email'],
+            'website' => $payload['website'],
             'username' => $payload['username'],
             'shop_name' => $payload['shop_name'],
             'slug' => $payload['slug'] !== ''
@@ -44,7 +48,7 @@ final class SignupController
             'country' => $payload['country'],
             'about' => $payload['about'],
             'currency' => $payload['currency'],
-            'step' => '4',
+            'step' => '5',
         ]);
 
         try {

@@ -44,7 +44,7 @@ require APP_PATH . '/controllers/Admin/InventoryController.php';
 require APP_PATH . '/controllers/Admin/SettingController.php';
 
 if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_name('solangebox');
+    session_name('shoppane');
     session_start();
 }
 

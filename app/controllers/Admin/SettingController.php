@@ -19,10 +19,17 @@ final class AdminSettingController
         Csrf::verify();
         $threshold = (int) ($_POST['low_stock_threshold'] ?? 5);
         $symbol = trim((string) ($_POST['currency_symbol'] ?? ''));
+        $website = TenantService::normalizeWebsite((string) ($_POST['website'] ?? ''));
+        if ($website !== '' && !filter_var($website, FILTER_VALIDATE_URL)) {
+            flash('error', 'Enter a valid website link, or leave it blank.');
+            redirect('admin/settings');
+        }
         Setting::put([
             'shop_name' => trim((string) ($_POST['shop_name'] ?? 'Kaleki')),
             'tagline' => trim((string) ($_POST['tagline'] ?? '')),
+            'admin_name' => trim((string) ($_POST['admin_name'] ?? '')),
             'phone' => trim((string) ($_POST['phone'] ?? '')),
+            'website' => $website,
             'whatsapp' => trim((string) ($_POST['whatsapp'] ?? '')),
             'facebook' => trim((string) ($_POST['facebook'] ?? '')),
             'instagram' => trim((string) ($_POST['instagram'] ?? '')),

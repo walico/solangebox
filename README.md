@@ -1,4 +1,4 @@
-# Solange Box
+# ShopPane
 
 A PHP/SQLite shop for clothing, jewelry, electronics, and hair. Designed for XAMPP.
 

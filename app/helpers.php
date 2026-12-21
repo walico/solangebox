@@ -55,7 +55,8 @@ function redirect(string $path, int $code = 302): never
 function is_platform_path(?string $path = null): bool
 {
     $path ??= ($GLOBALS['request_path'] ?? '/');
-    return $path === '/signup' || str_starts_with($path, '/signup/');
+    return $path === '/signup' || str_starts_with($path, '/signup/')
+        || $path === '/login' || str_starts_with($path, '/login/');
 }
 
 function is_platform_host(?string $host = null): bool
@@ -190,8 +191,11 @@ function is_active(string $path): bool
 
 function active_theme(): string
 {
-    $theme = preg_replace('/[^a-z0-9_-]/i', '', (string) ($GLOBALS['shop']['theme'] ?? 'solange')) ?? '';
-    return $theme !== '' ? $theme : 'solange';
+    $theme = preg_replace('/[^a-z0-9_-]/i', '', (string) ($GLOBALS['shop']['theme'] ?? 'shoppane')) ?? '';
+    if ($theme === '' || !is_dir(ROOT_PATH . '/themes/' . $theme)) {
+        return 'shoppane';
+    }
+    return $theme;
 }
 
 function is_admin_view(string $template): bool

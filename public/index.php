@@ -8,6 +8,8 @@ $router = new Router();
 
 if (is_platform()) {
     $router->get('/', [PlatformController::class, 'home']);
+    $router->get('/login', [PlatformController::class, 'showLogin']);
+    $router->post('/login', [PlatformController::class, 'login']);
     $router->get('/signup', [SignupController::class, 'show']);
     $router->post('/signup', [SignupController::class, 'store']);
     $router->dispatch(request_method(), current_path());

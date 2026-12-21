@@ -1,5 +1,5 @@
 <?php
-$platformName = $platform_name ?? (string) config('platform.name', 'Solange');
+$platformName = $platform_name ?? (string) config('platform.name', 'ShopPane');
 $success = flash('success');
 $error = flash('error');
 ?>
@@ -11,9 +11,11 @@ $error = flash('error');
     <title><?= e(($title ?? 'Setup') . ' · ' . $platformName) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Baskerville:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
-    <link rel="icon" href="<?= e(asset('images/favicon.svg')) ?>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <?php $setupCss = ROOT_PATH . '/public/assets/css/app.css'; ?>
+    <link rel="stylesheet" href="<?= e(asset('css/app.css') . '?v=' . (is_file($setupCss) ? (string) filemtime($setupCss) : '1')) ?>">
+    <?php $favicon = ROOT_PATH . '/public/assets/images/favicon.svg'; ?>
+    <link rel="icon" href="<?= e(asset('images/favicon.svg') . '?v=' . (is_file($favicon) ? (string) filemtime($favicon) : '1')) ?>">
 </head>
 <body class="setup-body">
     <?php if ($success): ?><div class="flash flash-ok setup-flash"><?= e($success) ?></div><?php endif; ?>
