@@ -36,7 +36,9 @@
                 <svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
         </a>
+        <?php if (shop_addon_enabled('whatsapp')): ?>
         <a class="hero-more" href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">WhatsApp <?= e(whatsapp_number()) ?></a>
+        <?php endif; ?>
     </div>
 </section>
 
@@ -72,6 +74,7 @@
             </div>
             <span class="promo-glyph" aria-hidden="true">+</span>
         </a>
+        <?php if (shop_addon_enabled('whatsapp')): ?>
         <a class="promo-card promo-member" href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">
             <div>
                 <p class="promo-kicker">Order</p>
@@ -80,6 +83,7 @@
             </div>
             <span class="promo-percent" aria-hidden="true">→</span>
         </a>
+        <?php endif; ?>
     </div>
 </section>
 
@@ -101,6 +105,7 @@
     <p class="empty filter-empty" hidden>Nothing in this category yet.</p>
 </section>
 
+<?php if (shop_addon_enabled('whatsapp')): ?>
 <section class="mid-banner">
     <img src="<?= e(asset('images/kaleki-hero.jpg')) ?>" alt="">
     <div class="mid-banner-shade"></div>
@@ -116,8 +121,9 @@
         </a>
     </div>
 </section>
+<?php endif; ?>
 
-<?php if (!empty($posts)): ?>
+<?php if (shop_addon_enabled('blog') && !empty($posts)): ?>
 <section class="section our-blog">
     <header class="shop-cats-head">
         <h2>From the shelf</h2>

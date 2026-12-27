@@ -19,10 +19,17 @@ final class SuperAuthController
         Csrf::verify();
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
+        if (LoginRateLimiter::tooMany('superadmin', $username)) {
+            flash('error', LoginRateLimiter::message());
+            redirect('superadmin/login');
+        }
         if (SuperAuth::attempt($username, $password)) {
+            LoginRateLimiter::hit('superadmin', $username, true);
+            AuditLog::record('login.success', 'superadmin', SuperAuth::id(), $username);
             flash('success', 'Welcome back.');
             redirect('superadmin');
         }
+        LoginRateLimiter::hit('superadmin', $username, false);
         remember_old(['username' => $username]);
         flash('error', 'Those details did not match.');
         redirect('superadmin/login');

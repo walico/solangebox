@@ -18,7 +18,10 @@ final class Storefront
         $settings = $result['data']['settings'] ?? [];
         $colours = is_array($settings['colours'] ?? null) ? $settings['colours'] : [];
         $settings['primary_color'] = (string) ($colours['primary'] ?? '');
+        $settings['secondary_color'] = (string) ($colours['secondary'] ?? '');
         $settings['accent_color'] = (string) ($colours['accent'] ?? '');
+        $settings['background_color'] = (string) ($colours['background'] ?? '');
+        $settings['surface_color'] = (string) ($colours['surface'] ?? '');
         $GLOBALS['settings_override'] = $settings;
     }
 

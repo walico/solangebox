@@ -45,7 +45,7 @@
                         <td>
                             <form method="post" action="<?= e(url('admin/categories/' . $category['id'] . '/delete')) ?>" onsubmit="return confirm('Delete this category?');">
                                 <?= Csrf::field() ?>
-                                <button class="linkish" type="submit">Delete</button>
+                                <button class="table-icon-action is-delete" type="submit" aria-label="Delete" title="Delete"><?= admin_icon('delete') ?></button>
                             </form>
                         </td>
                     </tr>

@@ -11,6 +11,8 @@ final class SignupController
             'title' => 'Setup your shop',
             'platform_name' => (string) config('platform.name', 'ShopPane'),
             'tenant_base_domain' => $base,
+            'plans' => Plan::all(true),
+            'trial_days' => BillingService::trialDays(),
         ]);
     }
 
@@ -32,7 +34,15 @@ final class SignupController
             'country' => trim((string) ($_POST['country'] ?? '')),
             'about' => trim((string) ($_POST['about'] ?? '')),
             'currency' => trim((string) ($_POST['currency'] ?? 'MWK')),
+            'plan' => trim((string) ($_POST['plan'] ?? 'starter')),
+            'accept_terms' => !empty($_POST['accept_terms']) ? '1' : '',
         ];
+
+        if ($payload['accept_terms'] !== '1') {
+            remember_old($payload + ['step' => '5']);
+            flash('error', 'Accept the Terms and Privacy policy to create the shop.');
+            redirect('signup');
+        }
 
         remember_old([
             'admin_name' => $payload['admin_name'],
@@ -48,6 +58,7 @@ final class SignupController
             'country' => $payload['country'],
             'about' => $payload['about'],
             'currency' => $payload['currency'],
+            'plan' => $payload['plan'],
             'step' => '5',
         ]);
 

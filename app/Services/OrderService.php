@@ -9,8 +9,9 @@ final class OrderService
      *
      * @param array<string, mixed> $customer
      * @param list<array<string, mixed>> $lines
+     * @param array<string, mixed> $options
      */
-    public static function place(array $customer, array $lines): array
+    public static function place(array $customer, array $lines, array $options = []): array
     {
         $grouped = [];
         foreach ($lines as $line) {
@@ -77,8 +78,64 @@ final class OrderService
             $total += $item['line_total'];
         }
 
-        $order = Order::createFromCart($customer, $items, $total);
+        $discountAmount = 0;
+        $code = trim((string) ($options['discount_code'] ?? ''));
+        if ($code !== '') {
+            $discountAmount = self::discountAmountForCode($code, $total);
+        }
+
+        $shippingFee = 0;
+        $zoneId = (int) ($options['shipping_zone_id'] ?? $customer['shipping_zone_id'] ?? 0);
+        if ($zoneId > 0 && feature('shipping')) {
+            $quote = ShippingService::feeFor($zoneId, max(0, $total - $discountAmount));
+            $shippingFee = (int) $quote['fee'];
+        }
+
+        $extra = $options + [
+            'shipping_zone_id' => $zoneId > 0 ? $zoneId : null,
+            'shipping_fee' => $shippingFee,
+            'discount_amount' => $discountAmount,
+        ];
+
+        $order = Order::createFromCart($customer, $items, $total, $extra);
+        if (!empty($options['decrement_stock'])) {
+            foreach ($items as $item) {
+                ProductService::decrementStock(
+                    (int) $item['product']['id'],
+                    isset($item['variant']['id']) ? (int) $item['variant']['id'] : null,
+                    (int) $item['qty']
+                );
+            }
+        }
         $order['items'] = Order::items((int) $order['id']);
+        $email = trim((string) ($customer['email'] ?? ''));
+        if ($email !== '' && ($options['channel'] ?? 'online') !== 'pos') {
+            $linesText = [];
+            foreach ($order['items'] as $item) {
+                $linesText[] = ($item['name'] ?? 'Item') . ' x' . (int) ($item['qty'] ?? 1);
+            }
+            Mailer::send(
+                $email,
+                'Your ' . setting('shop_name', 'shop') . ' order',
+                "Thank you for your order.\n\n" . implode("\n", $linesText) . "\n\nTotal: " . money((int) $order['total'])
+            );
+        }
         return $order;
+    }
+
+    public static function discountAmountForCode(string $code, int $subtotal): int
+    {
+        $needle = strtolower(trim($code));
+        foreach (DiscountService::activeNow() as $discount) {
+            if (strtolower((string) $discount['name']) !== $needle) {
+                continue;
+            }
+            if (($discount['type'] ?? '') === 'fixed') {
+                return min($subtotal, max(0, (int) $discount['value']));
+            }
+            $pct = max(0, min(100, (int) $discount['value']));
+            return (int) round($subtotal * $pct / 100);
+        }
+        throw new RuntimeException('That discount code is not active.');
     }
 }

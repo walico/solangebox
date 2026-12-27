@@ -38,6 +38,29 @@ final class Customer
         return $row ?: null;
     }
 
+    public static function findByContact(string $email, string $phone): ?array
+    {
+        $email = trim($email);
+        $phone = trim($phone);
+        if ($email !== '') {
+            $stmt = db()->prepare('SELECT * FROM customers WHERE email = :email ORDER BY id ASC LIMIT 1');
+            $stmt->execute(['email' => $email]);
+            $row = $stmt->fetch();
+            if ($row) {
+                return $row;
+            }
+        }
+        if ($phone !== '' && strcasecmp($phone, 'POS') !== 0) {
+            $stmt = db()->prepare('SELECT * FROM customers WHERE phone = :phone ORDER BY id ASC LIMIT 1');
+            $stmt->execute(['phone' => $phone]);
+            $row = $stmt->fetch();
+            if ($row) {
+                return $row;
+            }
+        }
+        return null;
+    }
+
     public static function orders(int $id): array
     {
         $stmt = db()->prepare(
@@ -45,5 +68,20 @@ final class Customer
         );
         $stmt->execute(['id' => $id]);
         return $stmt->fetchAll();
+    }
+
+    public static function create(array $data): int
+    {
+        db()->prepare(
+            'INSERT INTO customers (name, email, phone, address, city)
+             VALUES (:name, :email, :phone, :address, :city)'
+        )->execute([
+            'name' => $data['name'],
+            'email' => ($data['email'] ?? '') !== '' ? $data['email'] : null,
+            'phone' => $data['phone'] ?? '',
+            'address' => $data['address'] ?? '',
+            'city' => ($data['city'] ?? '') !== '' ? $data['city'] : null,
+        ]);
+        return (int) db()->lastInsertId();
     }
 }

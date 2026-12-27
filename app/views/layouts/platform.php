@@ -18,6 +18,7 @@ $onHome = ($content_template ?? '') === 'platform/home';
     <link rel="stylesheet" href="<?= e(asset('css/app.css') . '?v=' . (is_file($platformCss) ? (string) filemtime($platformCss) : '1')) ?>">
     <?php $favicon = ROOT_PATH . '/public/assets/images/favicon.svg'; ?>
     <link rel="icon" href="<?= e(asset('images/favicon.svg') . '?v=' . (is_file($favicon) ? (string) filemtime($favicon) : '1')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/banners.css') . '?v=' . filemtime(ROOT_PATH . '/public/assets/css/banners.css')) ?>">
 </head>
 <body class="platform-body<?= $onHome ? ' platform-home' : '' ?>">
     <header class="platform-top">
@@ -26,6 +27,7 @@ $onHome = ($content_template ?? '') === 'platform/home';
             <nav class="platform-nav" aria-label="Primary">
                 <a class="platform-nav-link" href="<?= e(url()) ?>#features">Features</a>
                 <a class="platform-nav-link" href="<?= e(url()) ?>#how-it-works">How it works</a>
+                <a class="platform-nav-link" href="<?= e(url('pricing')) ?>">Pricing</a>
                 <a class="platform-login<?= $onLogin ? ' is-current' : '' ?>" href="<?= e(url('login')) ?>">Log in</a>
                 <a class="platform-trial" href="<?= e(url('signup')) ?>">Start free trial</a>
             </nav>
@@ -41,6 +43,10 @@ $onHome = ($content_template ?? '') === 'platform/home';
             <a class="platform-logo" href="<?= e(url()) ?>"><?= e(strtolower($platformName)) ?>.</a>
             <p>Catalog, inventory, sales, shipping, and finance in one admin.</p>
             <div class="platform-foot-links">
+                <a href="<?= e(url('pricing')) ?>">Pricing</a>
+                <a href="<?= e(url('terms')) ?>">Terms</a>
+                <a href="<?= e(url('privacy')) ?>">Privacy</a>
+                <a href="<?= e(url('refunds')) ?>">Refunds</a>
                 <a href="<?= e(url('login')) ?>">Log in</a>
                 <a href="<?= e(url('signup')) ?>">Start free trial</a>
             </div>

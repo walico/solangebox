@@ -8,15 +8,18 @@ $notifications = NotificationService::platform();
 $noteCount = count($notifications);
 $navGroups = [
     'Overview' => [
-        ['dashboard', 'Dashboard', 'superadmin', current_path() === '/superadmin'],
-        ['reports', 'Analytics', 'superadmin/analytics', current_path() === '/superadmin/analytics'],
+        ['dashboard', 'Dashboard', 'superadmin', current_path() === '/superadmin', 'dashboard'],
+        ['reports', 'Analytics', 'superadmin/analytics', current_path() === '/superadmin/analytics', 'analytics'],
     ],
     'Platform' => [
-        ['shops', 'Shops', 'superadmin/shops', is_active('superadmin/shops')],
-        ['plans', 'Packages & Plans', 'superadmin/plans', is_active('superadmin/plans')],
+        ['shops', 'Shops', 'superadmin/shops', is_active('superadmin/shops'), 'shops'],
+        ['plans', 'Packages & Plans', 'superadmin/plans', is_active('superadmin/plans'), 'plans'],
+        ['orders', 'Billing', 'superadmin/billing', is_active('superadmin/billing'), 'billing'],
+        ['reports', 'Audit log', 'superadmin/audit', is_active('superadmin/audit'), 'audit'],
+        ['users', 'Team', 'superadmin/team', is_active('superadmin/team'), 'team'],
     ],
     'Account' => [
-        ['settings', 'Settings', 'superadmin/settings', is_active('superadmin/settings')],
+        ['settings', 'Settings', 'superadmin/settings', is_active('superadmin/settings'), 'settings'],
     ],
 ];
 $pageTitle = $title ?? 'Dashboard';
@@ -38,6 +41,7 @@ $platformName = (string) config('platform.name', 'ShopPane');
     <link rel="stylesheet" href="<?= e(asset('css/admin.css') . '?v=' . (is_file($adminCss) ? (string) filemtime($adminCss) : '1')) ?>">
     <?php $favicon = ROOT_PATH . '/public/assets/images/favicon.svg'; ?>
     <link rel="icon" href="<?= e(asset('images/favicon.svg') . '?v=' . (is_file($favicon) ? (string) filemtime($favicon) : '1')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/banners.css') . '?v=' . filemtime(ROOT_PATH . '/public/assets/css/banners.css')) ?>">
 </head>
 <body class="admin-body">
     <div class="admin-shell">
@@ -47,10 +51,12 @@ $platformName = (string) config('platform.name', 'ShopPane');
                 <span><?= e($platformName) ?></span>
             </a>
             <nav>
-                <?php foreach ($navGroups as $group => $items): ?>
+                <?php foreach ($navGroups as $group => $navItems): ?>
                     <p class="nav-label"><?= e($group) ?></p>
-                    <?php foreach ($items as [$icon, $label, $href, $active]): ?>
-                        <a href="<?= e(url($href)) ?>" class="<?= $active ? 'is-active' : '' ?>"><?= admin_icon($icon) ?><span><?= e($label) ?></span></a>
+                    <?php foreach ($navItems as [$icon, $label, $href, $active, $area]): ?>
+                        <?php if ($area === 'team' ? SuperAuth::role() === 'owner' : SuperAuth::can($area)): ?>
+                            <a href="<?= e(url($href)) ?>" class="<?= $active ? 'is-active' : '' ?>"><?= admin_icon($icon) ?><span><?= e($label) ?></span></a>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 <?php endforeach; ?>
             </nav>
@@ -75,15 +81,24 @@ $platformName = (string) config('platform.name', 'ShopPane');
                             <?= admin_icon('bell') ?>
                             <?php if ($noteCount): ?><span class="note-count"><?= (int) $noteCount ?></span><?php endif; ?>
                         </button>
-                        <div class="pop-panel" data-pop-panel="notes" hidden>
-                            <strong>Notifications</strong>
+                        <div class="pop-panel pop-notes" data-pop-panel="notes" hidden>
+                            <div class="notes-head">
+                                <strong>Notifications</strong>
+                                <?php if ($notifications): ?>
+                                    <button type="button" class="notes-read" data-notes-read>Mark all read</button>
+                                <?php endif; ?>
+                            </div>
                             <?php if (!$notifications): ?>
-                                <p class="muted">You are all caught up.</p>
+                                <p class="muted notes-empty">You are all caught up.</p>
                             <?php else: ?>
                                 <?php foreach ($notifications as $note): ?>
                                     <a class="note-item tone-<?= e($note['tone']) ?>" href="<?= e($note['href']) ?>">
-                                        <span><?= e($note['title']) ?></span>
-                                        <small><?= e($note['detail']) ?></small>
+                                        <i class="note-icon"><?= admin_icon((string) ($note['icon'] ?? 'bell')) ?></i>
+                                        <span>
+                                            <b><?= e($note['title']) ?></b>
+                                            <small><?= e($note['detail']) ?><?php if (!empty($note['when'])): ?> · <?= e((string) $note['when']) ?><?php endif; ?></small>
+                                        </span>
+                                        <em></em>
                                     </a>
                                 <?php endforeach; ?>
                             <?php endif; ?>
@@ -95,7 +110,7 @@ $platformName = (string) config('platform.name', 'ShopPane');
                         </button>
                         <div class="pop-panel pop-user" data-pop-panel="user" hidden>
                             <strong><?= e($user['full_name'] ?: ($user['username'] ?? 'Superadmin')) ?></strong>
-                            <small>Platform owner</small>
+                            <small><?= e(ucfirst(SuperAuth::role())) ?></small>
                             <a href="<?= e(url('superadmin/settings')) ?>">Settings</a>
                             <form method="post" action="<?= e(url('superadmin/logout')) ?>">
                                 <?= Csrf::field() ?>
@@ -106,6 +121,9 @@ $platformName = (string) config('platform.name', 'ShopPane');
                 </div>
             </header>
             <div class="admin-content">
+                <?php if (SuperAuth::usingDefaultPassword()): ?>
+                    <div class="flash flash-err">This account still uses the demo password. <a href="<?= e(url('superadmin/settings')) ?>">Change it in Settings</a> before putting ShopPane on a public server.</div>
+                <?php endif; ?>
                 <?php if ($success || $error): ?>
                     <div class="flashes">
                         <?php if ($success): ?><div class="flash flash-ok"><?= e($success) ?></div><?php endif; ?>

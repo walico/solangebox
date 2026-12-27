@@ -7,6 +7,17 @@ function e(?string $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+function banner_icon(string $tone): string
+{
+    $paths = [
+        'info' => '<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
+        'success' => '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+        'warning' => '<path d="M10.3 4.3 2.8 17.5A2 2 0 0 0 4.5 20h15a2 2 0 0 0 1.7-2.5L13.7 4.3a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/>',
+        'danger' => '<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>',
+    ];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$tone] ?? $paths['info']) . '</svg>';
+}
+
 function url(string $path = ''): string
 {
     $path = trim($path);
@@ -48,6 +59,9 @@ function uploaded(string $path): string
 
 function redirect(string $path, int $code = 302): never
 {
+    if (class_exists('UndoService')) {
+        UndoService::finish();
+    }
     header('Location: ' . url($path), true, $code);
     exit;
 }
@@ -56,7 +70,9 @@ function is_platform_path(?string $path = null): bool
 {
     $path ??= ($GLOBALS['request_path'] ?? '/');
     return $path === '/signup' || str_starts_with($path, '/signup/')
-        || $path === '/login' || str_starts_with($path, '/login/');
+        || $path === '/login' || str_starts_with($path, '/login/')
+        || $path === '/forgot' || str_starts_with($path, '/forgot/')
+        || $path === '/reset' || str_starts_with($path, '/reset/');
 }
 
 function is_platform_host(?string $host = null): bool
@@ -116,19 +132,18 @@ function setting(string $key, mixed $default = null): mixed
         return $GLOBALS['settings_override'][$key] ?? $default;
     }
 
-    static $cache = null;
-    if ($cache === null) {
-        $cache = [];
+    if (!isset($GLOBALS['settings_cache']) || !is_array($GLOBALS['settings_cache'])) {
+        $GLOBALS['settings_cache'] = [];
         foreach (db()->query('SELECT key, value FROM settings')->fetchAll() as $row) {
-            $cache[$row['key']] = $row['value'];
+            $GLOBALS['settings_cache'][$row['key']] = $row['value'];
         }
     }
-    return $cache[$key] ?? $default;
+    return $GLOBALS['settings_cache'][$key] ?? $default;
 }
 
 function setting_flush(): void
 {
-    // Force next setting() call to reload
+    unset($GLOBALS['settings_cache']);
 }
 
 function flash(string $key, ?string $message = null): ?string
@@ -228,6 +243,9 @@ function theme_path(string $template): string
 
 function json_response(array $data, int $status = 200): never
 {
+    if (class_exists('UndoService')) {
+        UndoService::finish();
+    }
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -260,6 +278,9 @@ function view(string $template, array $data = []): void
 
 function layout(string $layoutName, string $template, array $data = []): void
 {
+    if (class_exists('UndoService')) {
+        UndoService::finish();
+    }
     $data['content_template'] = $template;
     view('layouts/' . $layoutName, $data);
 }
@@ -277,6 +298,18 @@ function request_method(): string
 function unique_token(int $bytes = 16): string
 {
     return bin2hex(random_bytes($bytes));
+}
+
+function client_ip(): string
+{
+    $ip = trim((string) ($_SERVER['REMOTE_ADDR'] ?? ''));
+    return $ip !== '' ? $ip : '0.0.0.0';
+}
+
+function request_is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((int) ($_SERVER['SERVER_PORT'] ?? 0) === 443);
 }
 
 function product_price(array $product, ?array $variant = null): int
@@ -352,6 +385,37 @@ function stock_class(int $stock): string
     return 'stock-ok';
 }
 
+function platform_setting(string $key, mixed $default = null): mixed
+{
+    try {
+        $stmt = Shop::central()->prepare('SELECT value FROM platform_settings WHERE key = :key');
+        $stmt->execute(['key' => $key]);
+        $value = $stmt->fetchColumn();
+        return $value === false ? $default : $value;
+    } catch (Throwable) {
+        return $default;
+    }
+}
+
+function shop_addon_enabled(string $addon): bool
+{
+    if (!isset($GLOBALS['shop'])) {
+        return false;
+    }
+    if (class_exists('Feature') && Feature::exists($addon)) {
+        return Shop::hasFeature($addon);
+    }
+    return in_array($addon, Shop::enabledAddons(), true);
+}
+
+function feature(string $key): bool
+{
+    if (!isset($GLOBALS['shop'])) {
+        return false;
+    }
+    return Shop::hasFeature($key);
+}
+
 function whatsapp_number(): string
 {
     $number = trim((string) setting('whatsapp', setting('phone', '0988 090 570')));
@@ -360,6 +424,9 @@ function whatsapp_number(): string
 
 function whatsapp_url(string $message = ''): string
 {
+    if (!shop_addon_enabled('whatsapp')) {
+        return url('contact');
+    }
     $digits = preg_replace('/\D+/', '', whatsapp_number()) ?? '';
     if (str_starts_with($digits, '0')) {
         $digits = '265' . substr($digits, 1);

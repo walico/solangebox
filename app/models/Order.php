@@ -47,6 +47,10 @@ final class Order
             $where[] = 'payment_status = :payment';
             $params['payment'] = $filters['payment'];
         }
+        if (!empty($filters['channel'])) {
+            $where[] = 'channel = :channel';
+            $params['channel'] = $filters['channel'];
+        }
         if (!empty($filters['q'])) {
             $where[] = '(customer_name LIKE :q OR customer_phone LIKE :q OR IFNULL(customer_email, \'\') LIKE :q OR CAST(id AS TEXT) LIKE :q)';
             $params['q'] = '%' . $filters['q'] . '%';
@@ -88,50 +92,71 @@ final class Order
         return $out;
     }
 
-    public static function createFromCart(array $customer, array $cartItems, int $total): array
+    public static function createFromCart(array $customer, array $cartItems, int $total, array $extra = []): array
     {
         $pdo = db();
         $pdo->beginTransaction();
 
-        $custStmt = $pdo->prepare(
-            'INSERT INTO customers (name, email, phone, address, city)
-             VALUES (:name, :email, :phone, :address, :city)'
-        );
-        $custStmt->execute([
-            'name' => $customer['name'],
-            'email' => $customer['email'] ?: null,
-            'phone' => $customer['phone'],
-            'address' => $customer['address'],
-            'city' => $customer['city'] ?: null,
-        ]);
-        $customerId = (int) $pdo->lastInsertId();
+        $customerId = (int) ($customer['id'] ?? $extra['customer_id'] ?? 0);
+        $existing = $customerId > 0 ? Customer::find($customerId) : null;
+        if (!$existing) {
+            $existing = Customer::findByContact((string) ($customer['email'] ?? ''), (string) ($customer['phone'] ?? ''));
+        }
+        if ($existing) {
+            $customerId = (int) $existing['id'];
+        } else {
+            $custStmt = $pdo->prepare(
+                'INSERT INTO customers (name, email, phone, address, city)
+                 VALUES (:name, :email, :phone, :address, :city)'
+            );
+            $custStmt->execute([
+                'name' => $customer['name'],
+                'email' => $customer['email'] ?: null,
+                'phone' => $customer['phone'],
+                'address' => $customer['address'],
+                'city' => $customer['city'] ?: null,
+            ]);
+            $customerId = (int) $pdo->lastInsertId();
+        }
 
         $token = unique_token(16);
+        $shippingFee = max(0, (int) ($extra['shipping_fee'] ?? 0));
+        $discountAmount = max(0, (int) ($extra['discount_amount'] ?? 0));
+        $grand = max(0, $total - $discountAmount) + $shippingFee;
         $orderStmt = $pdo->prepare(
             'INSERT INTO orders (
                 customer_id, token, status, payment_provider, payment_status,
                 subtotal, total, customer_name, customer_email, customer_phone,
-                customer_address, customer_city, notes
+                customer_address, customer_city, notes, channel, shipping_zone_id,
+                shipping_fee, cashier_id, payment_method, pos_session_id, discount_amount
              ) VALUES (
                 :customer_id, :token, :status, :payment_provider, :payment_status,
                 :subtotal, :total, :customer_name, :customer_email, :customer_phone,
-                :customer_address, :customer_city, :notes
+                :customer_address, :customer_city, :notes, :channel, :shipping_zone_id,
+                :shipping_fee, :cashier_id, :payment_method, :pos_session_id, :discount_amount
              )'
         );
         $orderStmt->execute([
             'customer_id' => $customerId,
             'token' => $token,
-            'status' => 'pending',
-            'payment_provider' => config('payment.provider', 'sandbox'),
-            'payment_status' => 'pending',
+            'status' => (string) ($extra['status'] ?? 'pending'),
+            'payment_provider' => (string) ($extra['payment_provider'] ?? config('payment.provider', 'sandbox')),
+            'payment_status' => (string) ($extra['payment_status'] ?? 'pending'),
             'subtotal' => $total,
-            'total' => $total,
+            'total' => $grand,
             'customer_name' => $customer['name'],
             'customer_email' => $customer['email'] ?: null,
             'customer_phone' => $customer['phone'],
             'customer_address' => $customer['address'],
             'customer_city' => $customer['city'] ?: null,
             'notes' => $customer['notes'] ?: null,
+            'channel' => (string) ($extra['channel'] ?? 'online'),
+            'shipping_zone_id' => !empty($extra['shipping_zone_id']) ? (int) $extra['shipping_zone_id'] : null,
+            'shipping_fee' => $shippingFee,
+            'cashier_id' => !empty($extra['cashier_id']) ? (int) $extra['cashier_id'] : null,
+            'payment_method' => $extra['payment_method'] ?? null,
+            'pos_session_id' => !empty($extra['pos_session_id']) ? (int) $extra['pos_session_id'] : null,
+            'discount_amount' => $discountAmount,
         ]);
         $orderId = (int) $pdo->lastInsertId();
 
@@ -187,6 +212,14 @@ final class Order
         $stmt->execute(['id' => $id, 'status' => $status]);
         if ($status === 'paid') {
             db()->prepare("UPDATE orders SET payment_status = 'paid' WHERE id = :id")
+                ->execute(['id' => $id]);
+        }
+        if ($status === 'shipped') {
+            db()->prepare("UPDATE orders SET shipped_at = COALESCE(shipped_at, datetime('now')) WHERE id = :id")
+                ->execute(['id' => $id]);
+        }
+        if ($status === 'delivered') {
+            db()->prepare("UPDATE orders SET delivered_at = COALESCE(delivered_at, datetime('now')), shipped_at = COALESCE(shipped_at, datetime('now')) WHERE id = :id")
                 ->execute(['id' => $id]);
         }
         if ($status === 'cancelled') {

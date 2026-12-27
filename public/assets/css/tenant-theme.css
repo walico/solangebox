@@ -1,0 +1,596 @@
+/* Tenant light and dark palettes. */
+
+html[data-tenant-theme="1"]:not([data-theme="dark"]) {
+    --ad-bg: var(--tenant-background);
+    --ad-card: var(--tenant-surface);
+    --ad-ink: var(--tenant-ink);
+    --ad-muted: var(--tenant-muted);
+    --ad-line: var(--tenant-line);
+    --ad-accent: var(--tenant-accent);
+    --ad-accent-2: var(--tenant-accent-hover);
+    --ad-brand: var(--tenant-primary);
+    --ad-brand-soft: var(--tenant-primary-soft);
+    --ad-brand-ink: var(--tenant-primary-ink);
+    --ad-highlight: var(--tenant-secondary);
+    --ad-highlight-soft: var(--tenant-secondary-soft);
+    --ad-on-brand: var(--tenant-on-primary);
+    --ad-on-highlight: var(--tenant-on-secondary);
+    --ad-on-accent: var(--tenant-on-accent);
+    --ad-wash: var(--tenant-background);
+    --ad-wash-2: color-mix(in srgb, var(--tenant-background) 55%, var(--tenant-surface));
+    --ad-wash-3: color-mix(in srgb, var(--tenant-ink) 8%, var(--tenant-surface));
+    --ad-foot: color-mix(in srgb, var(--tenant-background) 62%, var(--tenant-surface));
+    --ad-input: var(--tenant-surface);
+    --ad-ink-btn: var(--tenant-primary);
+}
+
+html[data-tenant-theme="1"] body.store-body {
+    --bronze: var(--tenant-primary);
+    --bronze-dark: var(--tenant-primary-hover);
+    --aubergine: var(--tenant-ink);
+    --ivory: var(--tenant-surface);
+    --shell: var(--tenant-background);
+    --card: var(--tenant-surface);
+    --ink: var(--tenant-ink);
+    --muted: var(--tenant-muted);
+    --line: color-mix(in srgb, var(--tenant-ink) 12%, transparent);
+}
+
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body .admin-shell,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-main,
+html[data-tenant-theme="1"] .auth-body {
+    background: var(--tenant-background);
+    color: var(--tenant-ink);
+}
+
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-side {
+    background: var(--tenant-sidebar);
+    border-right-color: var(--tenant-line);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-logo,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-logo:hover,
+html[data-tenant-theme="1"] .auth-card .admin-logo {
+    color: var(--tenant-ink);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-logo-mark {
+    background: var(--tenant-primary-soft);
+    color: var(--tenant-primary-ink);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-side nav a { color: var(--tenant-muted); }
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-side nav a:hover {
+    color: var(--tenant-ink);
+    background: var(--tenant-primary-soft);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-side nav a.is-active,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-side nav a.is-active:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .nav-group-toggle:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .nav-group-toggle.is-active,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .range-tabs a.is-active {
+    background: var(--tenant-primary-soft);
+    color: var(--tenant-primary-ink);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-side nav a.is-active .nav-badge,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .nav-sub a.is-active .nav-badge {
+    background: var(--tenant-surface);
+    color: var(--tenant-primary-ink);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .nav-badge { background: var(--tenant-primary-soft); color: var(--tenant-muted); }
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .till-chip,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .side-user,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-search,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .pop-panel,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .board-card,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .catalogue-card,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .supplier-card,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .board-ghost,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .board-search,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .auth-card,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-tile.catalogue-card,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-cats button {
+    background: var(--tenant-surface);
+    color: var(--tenant-ink);
+    border-color: var(--tenant-line);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .avatar,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .board-tabs a b,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .you-pill,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tier-pill.is-canopy {
+    background: var(--tenant-primary-soft);
+    color: var(--tenant-primary-ink);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .note-count {
+    background: var(--tenant-accent);
+    color: var(--tenant-on-accent);
+}
+
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body .btn-gold,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .auth-body .btn-gold,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body .btn-ink,
+html[data-tenant-theme="1"] .auth-body .btn-gold,
+html[data-tenant-theme="1"] .auth-body .btn-ink {
+    background: var(--tenant-primary);
+    border-color: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body .btn-gold:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .auth-body .btn-gold:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body .btn-ink:hover,
+html[data-tenant-theme="1"] .auth-body .btn-gold:hover,
+html[data-tenant-theme="1"] .auth-body .btn-ink:hover {
+    background: var(--tenant-primary-hover);
+    border-color: var(--tenant-primary-hover);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body .btn-ghost,
+html[data-tenant-theme="1"] .auth-body .btn-ghost {
+    background: var(--tenant-surface);
+    border-color: var(--tenant-line);
+    color: var(--tenant-ink);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .btn-terracotta,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .board-export,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-charge {
+    background: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-charge {
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--tenant-primary) 25%, transparent);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .board-tabs a.is-active { border-bottom-color: var(--tenant-primary); }
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cat-pills a.is-active,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-cats button.is-active {
+    background: var(--tenant-primary);
+    border-color: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cat-pills a.is-active b,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-cats button.is-active span,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-cats button.is-active b {
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body input:focus,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body select:focus,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body textarea:focus,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .managed-page input:focus,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .managed-page select:focus,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .new-product-form input:focus,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .new-member-form input:focus {
+    outline-color: color-mix(in srgb, var(--tenant-primary) 35%, transparent);
+    border-color: var(--tenant-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .managed-checks input,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .managed-page input[type="checkbox"] {
+    accent-color: var(--tenant-primary);
+}
+
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-cats button.is-active i,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-line .tile-step button:last-child,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-tile .catalogue-photo > i.tile-count,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tile-count {
+    background: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tile-add:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-tile .tile-step button:last-child,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .pay-methods button.is-active,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cash-quick button.is-exact {
+    background: var(--tenant-secondary);
+    color: var(--tenant-on-secondary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-tile.is-in,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-tile.catalogue-card.is-in {
+    box-shadow: 0 0 0 2px var(--tenant-secondary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-member .receipt-avatar,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .managed-page .managed-thumb,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .managed-page .discount-preview {
+    background: var(--tenant-primary-soft);
+    color: var(--tenant-primary-ink);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .ticket-discount button {
+    background: var(--tenant-secondary);
+    color: var(--tenant-on-secondary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .managed-page .managed-thumb svg,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .discount-preview-value,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .receipt-avatar {
+    color: var(--tenant-primary-ink);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .hour-bars .is-today,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .seller-bar i,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .staff-bar i,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .insight-legend .is-now,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .insight-hours .hour-bars b,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .week-col b,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tender-bar .is-cash,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .drawer-bars i {
+    background: var(--tenant-secondary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .week-col.is-lead b,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tier-share i {
+    background: var(--tenant-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .insight-kpi.tone-peach,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .today-kpi.tone-peach,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .supplier-avatar.tone-peach {
+    background: var(--tenant-primary-soft);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .range-pills,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .shortcut-list kbd,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tender-pill,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .activity-kind,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .deposit-steps li {
+    background: var(--tenant-background);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .plan-card.is-highlight {
+    box-shadow: 0 0 0 3px var(--tenant-primary-soft);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body h1,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body h2,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body h3,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .board-hero h1 {
+    color: var(--tenant-ink);
+}
+
+html[data-tenant-theme="1"] body.store-body {
+    background: var(--tenant-background);
+    color: var(--tenant-ink);
+}
+html[data-tenant-theme="1"] body.store-body .sheet,
+html[data-tenant-theme="1"] body.store-body .site-header,
+html[data-tenant-theme="1"] body.store-body .newsletter-card,
+html[data-tenant-theme="1"] body.store-body .product-card {
+    background: var(--tenant-surface);
+    color: var(--tenant-ink);
+}
+html[data-tenant-theme="1"] body.store-body a { color: var(--tenant-primary); }
+html[data-tenant-theme="1"] body.store-body a:hover,
+html[data-tenant-theme="1"] body.store-body .icon-btn:hover,
+html[data-tenant-theme="1"] body.store-body .hero-light .hero-more:hover { color: var(--tenant-primary-hover); }
+html[data-tenant-theme="1"] body.store-body .site-header,
+html[data-tenant-theme="1"] body.store-body .brand,
+html[data-tenant-theme="1"] body.store-body .brand:hover,
+html[data-tenant-theme="1"] body.store-body .text-link,
+html[data-tenant-theme="1"] body.store-body .text-link:hover,
+html[data-tenant-theme="1"] body.store-body .icon-btn,
+html[data-tenant-theme="1"] body.store-body .site-nav a,
+html[data-tenant-theme="1"] body.store-body .site-nav a:hover,
+html[data-tenant-theme="1"] body.store-body .site-nav a.is-active,
+html[data-tenant-theme="1"] body.store-body h1,
+html[data-tenant-theme="1"] body.store-body h2,
+html[data-tenant-theme="1"] body.store-body h3,
+html[data-tenant-theme="1"] body.store-body .card-body h3 a,
+html[data-tenant-theme="1"] body.store-body .card-body h3 a:hover {
+    color: var(--tenant-ink);
+}
+html[data-tenant-theme="1"] body.store-body .eyebrow,
+html[data-tenant-theme="1"] body.store-body .linkish,
+html[data-tenant-theme="1"] body.store-body .wish-btn.is-on { color: var(--tenant-primary); }
+html[data-tenant-theme="1"] body.store-body .wish-btn.is-on svg path { fill: var(--tenant-primary); }
+html[data-tenant-theme="1"] body.store-body .cart-count,
+html[data-tenant-theme="1"] body.store-body .sale-badge {
+    background: var(--tenant-accent);
+    color: var(--tenant-on-accent);
+}
+html[data-tenant-theme="1"] body.store-body .btn-gold,
+html[data-tenant-theme="1"] body.store-body .buy-now {
+    background: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"] body.store-body .btn-gold:hover,
+html[data-tenant-theme="1"] body.store-body .buy-now:hover { color: var(--tenant-on-primary); filter: brightness(1.05); }
+html[data-tenant-theme="1"] body.store-body .buy-add {
+    background: var(--tenant-secondary);
+    color: var(--tenant-on-secondary);
+}
+html[data-tenant-theme="1"] body.store-body .buy-add:hover { color: var(--tenant-on-secondary); filter: brightness(0.97); }
+html[data-tenant-theme="1"] body.store-body .btn-ghost { border-color: var(--tenant-line); color: var(--tenant-ink); }
+html[data-tenant-theme="1"] body.store-body .price-pill,
+html[data-tenant-theme="1"] body.store-body .price-lg .price-now,
+html[data-tenant-theme="1"] body.store-body .category-tile,
+html[data-tenant-theme="1"] body.store-body .bag-btn:hover {
+    background: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"] body.store-body .category-tile:hover { color: var(--tenant-on-primary); }
+html[data-tenant-theme="1"] body.store-body .bag-btn { background: var(--tenant-primary-soft); color: var(--tenant-primary-ink); }
+html[data-tenant-theme="1"] body.store-body .hero-light { background: var(--tenant-primary-soft); color: var(--tenant-ink); }
+html[data-tenant-theme="1"] body.store-body .site-end { background: var(--tenant-secondary); }
+html[data-tenant-theme="1"] body.store-body .newsletter { background: linear-gradient(var(--tenant-surface) 58%, transparent 58%); }
+html[data-tenant-theme="1"] body.store-body .site-footer,
+html[data-tenant-theme="1"] body.store-body .site-footer a,
+html[data-tenant-theme="1"] body.store-body .footer-address,
+html[data-tenant-theme="1"] body.store-body .site-footer .footer-word { color: var(--tenant-on-secondary); }
+html[data-tenant-theme="1"] body.store-body .site-footer a:hover,
+html[data-tenant-theme="1"] body.store-body .site-footer .footer-word:hover { color: var(--tenant-on-secondary); }
+html[data-tenant-theme="1"] body.store-body .newsletter-form button {
+    background: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"] body.store-body .newsletter-form button:hover { background: var(--tenant-primary-hover); }
+html[data-tenant-theme="1"] body.store-body input,
+html[data-tenant-theme="1"] body.store-body select,
+html[data-tenant-theme="1"] body.store-body textarea {
+    background: var(--tenant-surface);
+    border-color: var(--tenant-line);
+    color: var(--tenant-ink);
+}
+html[data-tenant-theme="1"] body.store-body .hero-light,
+html[data-tenant-theme="1"] body.store-body .card-media,
+html[data-tenant-theme="1"] body.store-body .gallery-main,
+html[data-tenant-theme="1"] body.store-body .promo-sale,
+html[data-tenant-theme="1"] body.store-body .promo-fresh,
+html[data-tenant-theme="1"] body.store-body .contact-form-card,
+html[data-tenant-theme="1"] body.store-body .contact-card,
+html[data-tenant-theme="1"] body.store-body .media-fallback,
+html[data-tenant-theme="1"] body.store-body .thumb,
+html[data-tenant-theme="1"] body.store-body .cart-media,
+html[data-tenant-theme="1"] body.store-body .bag-btn {
+    background: color-mix(in srgb, var(--tenant-primary) 10%, var(--tenant-surface));
+}
+html[data-tenant-theme="1"] body.store-body .hero-light .hero-shade {
+    background: linear-gradient(90deg, color-mix(in srgb, var(--tenant-surface) 94%, transparent) 0%, color-mix(in srgb, var(--tenant-surface) 78%, transparent) 28%, color-mix(in srgb, var(--tenant-surface) 18%, transparent) 52%, transparent 68%);
+}
+html[data-tenant-theme="1"] body.store-body .sheet,
+html[data-tenant-theme="1"] body.store-body .newsletter-card {
+    background: var(--tenant-surface);
+}
+
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .till-pill,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .seller-bar,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .staff-bar,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cat-stack,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .stock-bar,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .profile-split,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .supplier-avatar.tone-sand {
+    background: var(--ad-wash-2);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-side {
+    background: var(--tenant-sidebar);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-search,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .icon-btn,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .avatar-btn,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-floor,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-ticket,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .pay-card,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .form-card,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .catalogue-tools,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .stock-kpis,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cat-pills a,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .view-toggle,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-cats button,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-tile.catalogue-card,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-card-controls .tile-add,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-card-controls .tile-step,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-member,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-park,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .new-member-form input {
+    background: var(--tenant-surface);
+    color: var(--tenant-ink);
+    border-color: var(--tenant-line);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-foot,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-line .tile-step,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tile-add,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tile-step button,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .pay-methods button,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cash-quick button,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cash-pad button,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cash-readout div,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .done-receipt,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .parked-list button,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-empty span,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-tile img,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-tile .pos-ph,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-line img,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-line .pos-ph,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .catalogue-photo,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .insight-product img,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .insight-thumb,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .supplier-thumbs span,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .supplier-stats div,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .profile-menu button:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .new-menu a:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .new-menu button:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-member:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-member-row:hover,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-head .icon-btn,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-discount-field,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .view-toggle a.is-active,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .margin-pill.is-muted {
+    background: var(--ad-foot);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-foot::before {
+    background:
+        linear-gradient(135deg, transparent 50%, var(--ad-foot) 50%) 0 0 / 12px 6px repeat-x,
+        linear-gradient(225deg, transparent 50%, var(--ad-foot) 50%) 0 0 / 12px 6px repeat-x;
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-ticket,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-member,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-park,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-head .icon-btn,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-line,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-totals .is-total {
+    border-color: var(--tenant-line);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .hour-bars .is-yesterday,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .insight-legend .is-prev {
+    background: var(--ad-wash-3);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .btn-terracotta,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .board-export,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-charge,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body .btn-gold,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .admin-body .btn-ink,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cat-pills a.is-active,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-cats button.is-active {
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .chart-legend i.is-today {
+    background: var(--tenant-secondary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-line .tile-step button:last-child,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-tile .catalogue-photo > i.tile-count,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .tile-count,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .ticket-charge,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .register-cats button.is-active {
+    background: var(--tenant-primary);
+    color: var(--tenant-on-primary);
+}
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-tile .tile-step button:last-child,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .register-card-controls .tile-step button:last-child,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) #pos-app .ticket-discount button,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .pay-methods button.is-active,
+html[data-tenant-theme="1"]:not([data-theme="dark"]) .cash-quick button.is-exact {
+    background: var(--tenant-secondary);
+    color: var(--tenant-on-secondary);
+}
+
+@media (max-width: 980px) {
+    .palette-preview-shell { grid-template-columns: 1fr; }
+    .palette-preview-side { border-right: 0; border-bottom: 1px solid var(--preview-line, #e7e0d6); }
+}
+
+/* Tenant dark mode with the shop primary color for actions */
+html[data-tenant-dark="1"][data-theme="dark"] {
+    color-scheme: dark;
+    --ad-bg: var(--td-bg);
+    --ad-card: var(--td-card);
+    --ad-ink: var(--td-ink);
+    --ad-muted: var(--td-muted);
+    --ad-line: var(--td-line);
+    --ad-accent: var(--tenant-accent);
+    --ad-accent-2: var(--tenant-accent-hover);
+    --ad-brand: var(--td-primary);
+    --ad-brand-soft: var(--td-soft);
+    --ad-brand-ink: var(--td-primary-ink);
+    --ad-highlight: var(--td-secondary);
+    --ad-highlight-soft: var(--td-secondary-soft);
+    --ad-on-brand: var(--td-on-primary);
+    --ad-on-highlight: var(--td-on-secondary);
+    --ad-on-accent: var(--tenant-on-accent);
+    --ad-wash: var(--td-bg);
+    --ad-wash-2: var(--td-deep);
+    --ad-wash-3: var(--td-raised);
+    --ad-foot: var(--td-deep);
+    --ad-input: var(--td-raised);
+    --ad-ink-btn: var(--td-primary);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .btn-gold,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .btn-ink,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .btn-terracotta,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .board-export,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .ticket-charge,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .cat-pills a.is-active,
+html[data-tenant-dark="1"][data-theme="dark"] #pos-app .register-cats button.is-active,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .tile-count,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .ticket-line .tile-step button:last-child {
+    background: var(--td-primary);
+    border-color: var(--td-primary-border);
+    color: var(--td-on-primary);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .cat-pills a.is-active b,
+html[data-tenant-dark="1"][data-theme="dark"] #pos-app .register-cats button.is-active span,
+html[data-tenant-dark="1"][data-theme="dark"] #pos-app .register-cats button.is-active b {
+    color: var(--td-on-primary);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-side nav a {
+    color: var(--td-muted);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-side nav a:hover,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-side nav a.is-active,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-side nav a.is-active:hover,
+html[data-tenant-dark="1"][data-theme="dark"] .nav-group-toggle:hover,
+html[data-tenant-dark="1"][data-theme="dark"] .nav-group-toggle.is-active,
+html[data-tenant-dark="1"][data-theme="dark"] .nav-sub a.is-active,
+html[data-tenant-dark="1"][data-theme="dark"] .range-tabs a.is-active {
+    background: var(--td-soft);
+    color: var(--td-primary-ink);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-logo-mark,
+html[data-tenant-dark="1"][data-theme="dark"] .avatar,
+html[data-tenant-dark="1"][data-theme="dark"] .board-tabs a b,
+html[data-tenant-dark="1"][data-theme="dark"] .you-pill,
+html[data-tenant-dark="1"][data-theme="dark"] .receipt-avatar {
+    background: var(--td-soft);
+    color: var(--td-primary-ink);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .board-tabs a.is-active {
+    border-bottom-color: var(--td-primary-ink);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-content a.text-link,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-content .managed-link,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-content .receipts-table a {
+    color: var(--td-primary-ink);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .dash-card,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .summary-card,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .form-card {
+    background: var(--td-card);
+    color: var(--td-ink);
+    border-color: var(--td-line);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .billing-banner {
+    background: var(--td-soft);
+    color: var(--td-ink);
+    border-color: var(--td-line);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .billing-banner a {
+    color: var(--td-primary-ink);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .muted {
+    color: var(--td-muted);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body input,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body select,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body textarea {
+    accent-color: var(--td-primary);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .admin-search:focus-within {
+    border-color: var(--td-primary-ink);
+    box-shadow: 0 0 0 2px var(--td-soft-alpha);
+}
+html[data-tenant-dark="1"][data-theme="dark"] #pos-app .ticket-discount button,
+html[data-tenant-dark="1"][data-theme="dark"] .pay-methods button.is-active,
+html[data-tenant-dark="1"][data-theme="dark"] .cash-quick button.is-exact {
+    background: var(--td-secondary);
+    color: var(--td-on-secondary);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .register-tile.is-in,
+html[data-tenant-dark="1"][data-theme="dark"] #pos-app .register-tile.catalogue-card.is-in {
+    box-shadow: 0 0 0 2px var(--td-primary-ink);
+}
+
+html[data-tenant-dark="1"] .settings-page .settings-theme .theme-mock-dark { background: #0b0c0e; }
+html[data-tenant-dark="1"] .settings-page .settings-theme .theme-mock-dark .theme-mock-side,
+html[data-tenant-dark="1"] .settings-page .settings-theme .theme-mock-dark .theme-mock-panel { background: #16181c; }
+html[data-tenant-dark="1"] .settings-page .settings-theme .theme-mock-dark .theme-mock-side i,
+html[data-tenant-dark="1"] .settings-page .settings-theme .theme-mock-dark .theme-mock-panel i { background: #34383f; }
+html[data-tenant-dark="1"] .settings-page .settings-theme .theme-mock-dark .theme-mock-top,
+html[data-tenant-dark="1"] .settings-page .settings-theme .theme-mock-dark .theme-mock-panel b,
+html[data-tenant-dark="1"] .settings-page .settings-theme .theme-mock-dark .theme-mock-tiles i { background: var(--preview-primary); }
+
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .nav-label {
+    color: var(--td-muted);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .catalogue-photo {
+    background: var(--td-raised);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .catalogue-photo span svg {
+    color: var(--td-primary-ink);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .catalogue-photo i:not(.tile-count),
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .catalogue-photo em {
+    background: var(--td-deep);
+    color: var(--td-ink);
+}
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .catalogue-photo em.is-out { color: #ffaaa3; }
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .catalogue-photo em.is-low { color: #f0ca80; }
+
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .rd-stat-primary,
+html[data-tenant-dark="1"][data-theme="dark"] .admin-body .billing-page .rd-subscription {
+    background: var(--td-card);
+    border-color: var(--td-line);
+}

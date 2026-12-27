@@ -304,6 +304,76 @@ final class ProductService
         return $row ?: null;
     }
 
+    public static function findByCode(string $code): ?array
+    {
+        $code = trim($code);
+        if ($code === '') {
+            return null;
+        }
+        $stmt = db()->prepare(
+            "SELECT p.*, c.name AS category_name
+             FROM products p
+             JOIN categories c ON c.id = p.category_id
+             WHERE p.status = 'active' AND (p.sku = :code OR p.barcode = :code2)
+             LIMIT 1"
+        );
+        $stmt->execute(['code' => $code, 'code2' => $code]);
+        $row = $stmt->fetch();
+        if ($row) {
+            return DiscountService::decorate($row) + ['matched_variant_id' => null];
+        }
+        $vStmt = db()->prepare(
+            "SELECT v.*, p.status
+             FROM product_variants v
+             JOIN products p ON p.id = v.product_id
+             WHERE p.status = 'active' AND (v.sku = :code OR v.barcode = :code2)
+             LIMIT 1"
+        );
+        $vStmt->execute(['code' => $code, 'code2' => $code]);
+        $variant = $vStmt->fetch();
+        if (!$variant) {
+            return null;
+        }
+        $product = self::find((int) $variant['product_id']);
+        if (!$product) {
+            return null;
+        }
+        $product['matched_variant_id'] = (int) $variant['id'];
+        return $product;
+    }
+
+    public static function decrementStock(int $productId, ?int $variantId, int $qty): void
+    {
+        $qty = max(1, $qty);
+        if ($variantId) {
+            db()->prepare('UPDATE product_variants SET stock = MAX(0, stock - :qty) WHERE id = :id')
+                ->execute(['qty' => $qty, 'id' => $variantId]);
+            $sum = db()->prepare('SELECT COALESCE(SUM(stock), 0) FROM product_variants WHERE product_id = :id');
+            $sum->execute(['id' => $productId]);
+            db()->prepare('UPDATE products SET stock = :stock WHERE id = :id')
+                ->execute(['stock' => (int) $sum->fetchColumn(), 'id' => $productId]);
+            return;
+        }
+        db()->prepare('UPDATE products SET stock = MAX(0, stock - :qty) WHERE id = :id')
+            ->execute(['qty' => $qty, 'id' => $productId]);
+    }
+
+    public static function incrementStock(int $productId, ?int $variantId, int $qty): void
+    {
+        $qty = max(1, $qty);
+        if ($variantId) {
+            db()->prepare('UPDATE product_variants SET stock = stock + :qty WHERE id = :id')
+                ->execute(['qty' => $qty, 'id' => $variantId]);
+            $sum = db()->prepare('SELECT COALESCE(SUM(stock), 0) FROM product_variants WHERE product_id = :id');
+            $sum->execute(['id' => $productId]);
+            db()->prepare('UPDATE products SET stock = :stock WHERE id = :id')
+                ->execute(['stock' => (int) $sum->fetchColumn(), 'id' => $productId]);
+            return;
+        }
+        db()->prepare('UPDATE products SET stock = stock + :qty WHERE id = :id')
+            ->execute(['qty' => $qty, 'id' => $productId]);
+    }
+
     public static function uniqueSlug(string $slug, ?int $ignoreId = null): string
     {
         $base = slugify($slug);
@@ -332,11 +402,11 @@ final class ProductService
             'INSERT INTO products (
                 category_id, brand_id, name, slug, description, price, sale_price, cost_price, stock,
                 sku, barcode, product_type, unit, weight_grams, expiry_date, warranty_months,
-                option1_label, option2_label, status
+                option1_label, option2_label, reorder_at, status
              ) VALUES (
                 :category_id, :brand_id, :name, :slug, :description, :price, :sale_price, :cost_price, :stock,
                 :sku, :barcode, :product_type, :unit, :weight_grams, :expiry_date, :warranty_months,
-                :option1_label, :option2_label, :status
+                :option1_label, :option2_label, :reorder_at, :status
              )'
         );
         $stmt->execute(self::productBind($data));
@@ -353,7 +423,7 @@ final class ProductService
                  description = :description, price = :price, sale_price = :sale_price, cost_price = :cost_price,
                  stock = :stock, sku = :sku, barcode = :barcode, product_type = :product_type, unit = :unit,
                  weight_grams = :weight_grams, expiry_date = :expiry_date, warranty_months = :warranty_months,
-                 option1_label = :option1_label, option2_label = :option2_label, status = :status
+                 option1_label = :option1_label, option2_label = :option2_label, reorder_at = :reorder_at, status = :status
              WHERE id = :id'
         )->execute($payload);
     }
@@ -386,6 +456,7 @@ final class ProductService
             'warranty_months' => ($data['warranty_months'] ?? '') !== '' && $data['warranty_months'] !== null ? (int) $data['warranty_months'] : null,
             'option1_label' => trim((string) ($data['option1_label'] ?? 'Size')) ?: 'Size',
             'option2_label' => trim((string) ($data['option2_label'] ?? 'Colour')) ?: 'Colour',
+            'reorder_at' => ($data['reorder_at'] ?? '') !== '' && $data['reorder_at'] !== null ? max(0, (int) $data['reorder_at']) : null,
             'status' => $data['status'] ?? 'active',
         ];
     }
@@ -417,7 +488,7 @@ final class ProductService
         }
         $file = PUBLIC_PATH . '/' . ltrim($row['path'], '/');
         if (is_file($file) && !str_ends_with($row['path'], '.svg')) {
-            @unlink($file);
+            UndoService::deleteFile($file);
         }
         db()->prepare('DELETE FROM product_images WHERE id = :id')->execute(['id' => $imageId]);
     }
@@ -475,7 +546,7 @@ final class ProductService
         foreach (self::images($id) as $image) {
             $file = PUBLIC_PATH . '/' . ltrim($image['path'], '/');
             if (is_file($file) && !str_ends_with($image['path'], '.svg')) {
-                @unlink($file);
+                UndoService::deleteFile($file);
             }
         }
         db()->prepare('DELETE FROM products WHERE id = :id')->execute(['id' => $id]);
@@ -661,5 +732,181 @@ final class ProductService
             $try = $base . '-' . $n;
             $n++;
         }
+    }
+
+    /** @return array<string, mixed> */
+    public static function catalogueBoard(array $filters = []): array
+    {
+        $threshold = low_stock_threshold();
+        $products = self::paginate(['sort' => 'name']);
+        $soldMap = self::soldSince(date('Y-m-d 00:00:00', strtotime('-13 days')), date('Y-m-d 23:59:59'));
+
+        $decorated = [];
+        $stockValue = 0;
+        $units = 0;
+        $underPar = 0;
+        $lowCount = 0;
+        $outCount = 0;
+        $supplierIds = [];
+        foreach ($products as $product) {
+            $stock = (int) $product['stock'];
+            $par = isset($product['reorder_at']) && $product['reorder_at'] !== null && $product['reorder_at'] !== ''
+                ? max(0, (int) $product['reorder_at'])
+                : $threshold;
+            $price = (int) ($product['display_price'] ?? $product['price']);
+            $cost = $product['cost_price'] !== null && $product['cost_price'] !== '' ? (int) $product['cost_price'] : null;
+            $margin = ($cost !== null && $price > 0) ? (int) round((($price - $cost) / $price) * 100) : null;
+            $sold = (int) ($soldMap[(int) $product['id']] ?? 0);
+            $perDay = round($sold / 14, 1);
+            $cover = $perDay > 0 ? (int) floor($stock / $perDay) : ($stock > 0 ? 99 : 0);
+            $image = (string) (($product['images'][0]['path'] ?? '') ?: '');
+            $row = $product + [
+                'par' => $par,
+                'margin' => $margin,
+                'sold_14' => $sold,
+                'per_day' => $perDay,
+                'days_cover' => $cover,
+                'image' => $image,
+                'on_order' => 0,
+                'low' => $stock > 0 && $stock <= $par,
+                'out' => $stock <= 0,
+            ];
+            $decorated[] = $row;
+            $stockValue += ($cost ?? 0) * max(0, $stock);
+            $units += max(0, $stock);
+            if ($stock <= $par) {
+                $underPar++;
+            }
+            if ($stock <= 0) {
+                $outCount++;
+            } elseif ($stock <= $par) {
+                $lowCount++;
+            }
+            if (!empty($product['brand_id'])) {
+                $supplierIds[(int) $product['brand_id']] = true;
+            }
+        }
+
+        $q = trim((string) ($filters['q'] ?? ''));
+        $categoryId = (int) ($filters['category_id'] ?? 0);
+        $stockFilter = (string) ($filters['stock'] ?? '');
+        $sort = (string) ($filters['sort'] ?? 'sold');
+        $visible = array_values(array_filter($decorated, static function (array $row) use ($q, $categoryId, $stockFilter): bool {
+            if ($categoryId > 0 && (int) $row['category_id'] !== $categoryId) {
+                return false;
+            }
+            if ($q !== '') {
+                $hay = strtolower($row['name'] . ' ' . ($row['sku'] ?? '') . ' ' . ($row['category_name'] ?? ''));
+                if (!str_contains($hay, strtolower($q))) {
+                    return false;
+                }
+            }
+            if ($stockFilter === 'low') {
+                return !empty($row['low']);
+            }
+            if ($stockFilter === 'out') {
+                return !empty($row['out']);
+            }
+            if ($stockFilter === 'on_order') {
+                return (int) $row['on_order'] > 0;
+            }
+            return true;
+        }));
+
+        usort($visible, static function (array $a, array $b) use ($sort): int {
+            if ($sort === 'name') {
+                return strcasecmp((string) $a['name'], (string) $b['name']);
+            }
+            if ($sort === 'price') {
+                return ((int) ($b['display_price'] ?? $b['price'])) <=> ((int) ($a['display_price'] ?? $a['price']));
+            }
+            if ($sort === 'stock') {
+                return ((int) $a['stock']) <=> ((int) $b['stock']) ?: strcasecmp((string) $a['name'], (string) $b['name']);
+            }
+            return ((int) $b['sold_14']) <=> ((int) $a['sold_14']) ?: strcasecmp((string) $a['name'], (string) $b['name']);
+        });
+
+        $categories = [];
+        foreach (self::categories() as $category) {
+            $count = 0;
+            foreach ($decorated as $row) {
+                if ((int) $row['category_id'] === (int) $category['id']) {
+                    $count++;
+                }
+            }
+            if ($count === 0) {
+                continue;
+            }
+            $categories[] = [
+                'id' => (int) $category['id'],
+                'name' => (string) $category['name'],
+                'count' => $count,
+            ];
+        }
+
+        $suppliers = [];
+        foreach (BrandService::all() as $brand) {
+            $items = array_values(array_filter($decorated, static fn (array $row) => (int) ($row['brand_id'] ?? 0) === (int) $brand['id']));
+            $low = 0;
+            foreach ($items as $item) {
+                if (!empty($item['low']) || !empty($item['out'])) {
+                    $low++;
+                }
+            }
+            $name = (string) $brand['name'];
+            $parts = preg_split('/\s+/', $name) ?: [$name];
+            $initials = strtoupper(substr($parts[0], 0, 1) . substr($parts[1] ?? $parts[0], 0, 1));
+            $suppliers[] = [
+                'id' => (int) $brand['id'],
+                'name' => $name,
+                'initials' => $initials,
+                'place' => trim((string) ($brand['place'] ?? '')) ?: 'Supplier',
+                'since' => !empty($brand['since_year']) ? (string) $brand['since_year'] : date('Y', strtotime((string) ($items[0]['created_at'] ?? 'now'))),
+                'contact' => trim((string) ($brand['contact_name'] ?? '')) ?: '—',
+                'email' => trim((string) ($brand['email'] ?? '')),
+                'lead' => !empty($brand['lead_days']) ? ((int) $brand['lead_days'] . ' days') : '—',
+                'terms' => trim((string) ($brand['terms'] ?? '')) ?: '—',
+                'low' => $low,
+                'products' => $items,
+                'on_order' => 0,
+                'open_value' => 0,
+            ];
+        }
+
+        return [
+            'products' => $visible,
+            'all_products' => $decorated,
+            'categories' => $categories,
+            'suppliers' => $suppliers,
+            'summary' => [
+                'products' => count($decorated),
+                'suppliers' => count($supplierIds),
+                'stock_value' => $stockValue,
+                'under_par' => $underPar,
+                'on_order' => 0,
+                'units' => $units,
+                'low' => $lowCount,
+                'out' => $outCount,
+            ],
+        ];
+    }
+
+    /** @return array<int, int> */
+    private static function soldSince(string $from, string $to): array
+    {
+        $stmt = db()->prepare(
+            "SELECT oi.product_id, COALESCE(SUM(oi.qty), 0) AS qty
+             FROM order_items oi
+             JOIN orders o ON o.id = oi.order_id
+             WHERE o.payment_status = 'paid' AND o.created_at >= :from AND o.created_at <= :to
+               AND oi.product_id IS NOT NULL
+             GROUP BY oi.product_id"
+        );
+        $stmt->execute(['from' => $from, 'to' => $to]);
+        $map = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $map[(int) $row['product_id']] = (int) $row['qty'];
+        }
+        return $map;
     }
 }

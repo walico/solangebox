@@ -167,7 +167,7 @@ $icon = static function (string $name): string {
 
         <section class="setup-panel" data-panel="4" hidden>
             <h1>Set up billing.</h1>
-            <p class="setup-lead">No card is charged now. Checkout stays in sandbox until a live gateway is connected.</p>
+            <p class="setup-lead">Your first <?= (int) ($trial_days ?? 14) ?> days are free. No card is charged now. After the trial, pay from the shop admin Billing page.</p>
             <div class="setup-fields">
                 <div class="setup-field" data-field="plan">
                     <div class="setup-label-row">
@@ -175,7 +175,11 @@ $icon = static function (string $name): string {
                     </div>
                     <div class="setup-control">
                         <select id="plan" name="plan">
-                            <option value="standard" selected>Standard — included for now</option>
+                            <?php foreach (($plans ?? []) as $plan): ?>
+                                <option value="<?= e($plan['slug']) ?>" <?= old('plan', 'starter') === $plan['slug'] ? 'selected' : '' ?>>
+                                    <?= e($plan['name']) ?> — <?= e(platform_money($plan['price_monthly'])) ?> / month after trial
+                                </option>
+                            <?php endforeach; ?>
                         </select>
                     </div>
                 </div>
@@ -198,6 +202,10 @@ $icon = static function (string $name): string {
             <h1>Review your shop.</h1>
             <p class="setup-lead">Check the details, then create the shop.</p>
             <dl class="setup-review" id="setup-review"></dl>
+            <label class="setup-field" data-field="accept_terms" style="margin-top:16px">
+                <input type="checkbox" name="accept_terms" value="1" <?= old('accept_terms') === '1' ? 'checked' : '' ?>>
+                I accept the <a href="<?= e(url('terms')) ?>" target="_blank" rel="noopener">Terms</a> and <a href="<?= e(url('privacy')) ?>" target="_blank" rel="noopener">Privacy policy</a>.
+            </label>
         </section>
 
         <div class="setup-actions">
@@ -322,7 +330,7 @@ $icon = static function (string $name): string {
             reviewRow('Industry', text('industry')),
             reviewRow('Country', text('country')),
             reviewRow('Username', text('username')),
-            reviewRow('Plan', 'Standard'),
+            reviewRow('Plan', field('plan')?.selectedOptions?.[0]?.text || text('plan')),
             reviewRow('Currency', text('currency')),
             reviewRow('Description', text('about')),
         ].join('');
@@ -361,6 +369,11 @@ $icon = static function (string $name): string {
                 go(n);
                 return;
             }
+        }
+        if (!field('accept_terms')?.checked) {
+            event.preventDefault();
+            go(5);
+            alert('Accept the Terms and Privacy policy to create the shop.');
         }
     });
 

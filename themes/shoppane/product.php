@@ -95,6 +95,7 @@ $similar = $similar ?? [];
                 </div>
             </div>
 
+            <?php if (shop_addon_enabled('whatsapp')): ?>
             <a class="wa-buy" href="<?= e(whatsapp_url('Hello ' . $shop . ', I would like ' . $product['name'] . '.')) ?>">
                 <span class="wa-mark" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.1 3.2A8.7 8.7 0 0 0 4.6 16.3L3.4 20.6l4.4-1.2a8.7 8.7 0 0 0 4.3 1.1h.1a8.7 8.7 0 0 0 0-17.3zm5.1 12.3c-.2.6-1.2 1.1-1.7 1.2-.4.1-.9.1-1.5-.1-.3-.1-.7-.2-1.3-.5-2.2-1-3.6-3.2-3.7-3.3-.1-.2-.9-1.2-.9-2.3s.6-1.6.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4.2.5.6 1.6.7 1.7.1.1.1.3 0 .4-.1.2-.2.3-.3.5l-.2.2c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.3.1.4-.1l.5-.6c.1-.2.3-.1.5-.1.2.1 1.3.6 1.5.7.2.1.3.2.4.3.1.2 0 .6-.2 1.2z"/></svg>
@@ -104,6 +105,7 @@ $similar = $similar ?? [];
                     <strong>Need Help? Buy on WhatsApp</strong>
                 </span>
             </a>
+            <?php endif; ?>
 
             <h2>About this product</h2>
             <?php if (trim((string) ($product['description'] ?? '')) !== ''): ?>

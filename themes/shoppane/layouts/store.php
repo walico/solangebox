@@ -17,6 +17,7 @@ $returnPath = ltrim(current_path(), '/');
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+    <?php ThemeService::renderHead(); ?>
     <link rel="icon" href="<?= e(asset('images/favicon.svg')) ?>">
 </head>
 <body class="store-body">
@@ -28,8 +29,12 @@ $returnPath = ltrim(current_path(), '/');
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     </button>
                     <a class="brand" href="<?= e(url()) ?>" aria-label="<?= e($shop) ?>">
-                        <span class="brand-wordmark">Kaleki</span>
-                        <span class="brand-mark">K</span>
+                        <?php if ((string) setting('logo', '') !== ''): ?>
+                            <img class="store-brand-logo" src="<?= e(uploaded((string) setting('logo', ''))) ?>" alt="<?= e((string) $shop) ?>" style="display:block;width:auto;max-width:180px;height:48px;object-fit:contain;object-position:left center">
+                        <?php else: ?>
+                            <span class="brand-wordmark">Kaleki</span>
+                            <span class="brand-mark">K</span>
+                        <?php endif; ?>
                     </a>
                 </div>
                 <div class="top-links">
@@ -64,7 +69,9 @@ $returnPath = ltrim(current_path(), '/');
                         <a class="drawer-extra <?= is_active('category/' . $navCat['slug']) ? 'is-active' : '' ?>" href="<?= e(url('category/' . $navCat['slug'])) ?>"><?= e($navCat['name']) ?></a>
                     <?php endforeach; ?>
                     <a href="<?= e(url('about')) ?>" class="<?= is_active('about') ? 'is-active' : '' ?>">About Us</a>
+                    <?php if (shop_addon_enabled('blog')): ?>
                     <a href="<?= e(url('blog')) ?>" class="<?= is_active('blog') ? 'is-active' : '' ?>">Blog</a>
+                    <?php endif; ?>
                     <a href="<?= e(url('contact')) ?>" class="<?= is_active('contact') ? 'is-active' : '' ?>">Contact Us</a>
                 </div>
             </nav>
@@ -142,12 +149,14 @@ $returnPath = ltrim(current_path(), '/');
                                     Facebook
                                 </a>
                             </li>
+                            <?php if (shop_addon_enabled('whatsapp')): ?>
                             <li>
                                 <a href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.1 3.2A8.7 8.7 0 0 0 4.6 16.3L3.4 20.6l4.4-1.2a8.7 8.7 0 0 0 4.3 1.1h.1a8.7 8.7 0 0 0 0-17.3zm5.1 12.3c-.2.6-1.2 1.1-1.7 1.2-.4.1-.9.1-1.5-.1-.3-.1-.7-.2-1.3-.5-2.2-1-3.6-3.2-3.7-3.3-.1-.2-.9-1.2-.9-2.3s.6-1.6.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4.2.5.6 1.6.7 1.7.1.1.1.3 0 .4-.1.2-.2.3-.3.5l-.2.2c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.3.1.4-.1l.5-.6c.1-.2.3-.1.5-.1.2.1 1.3.6 1.5.7.2.1.3.2.4.3.1.2 0 .6-.2 1.2z"/></svg>
                                     WhatsApp
                                 </a>
                             </li>
+                            <?php endif; ?>
                         </ul>
                     </div>
                     <div class="footer-address">
@@ -161,12 +170,14 @@ $returnPath = ltrim(current_path(), '/');
                 </div>
                 <div class="container footer-base">
                     <span>&copy; <?= date('Y') ?> <?= e($shop) ?>, All rights reserved.</span>
+                    <?php if (shop_addon_enabled('whatsapp')): ?>
                     <a class="footer-chat" href="<?= e(whatsapp_url('Hello Kaleki, I need some help.')) ?>">
                         <span>Need Help? Chat with us!</span>
                         <span class="footer-wa" aria-hidden="true">
                             <svg viewBox="0 0 24 24"><path fill="currentColor" d="M12.1 3.2A8.7 8.7 0 0 0 4.6 16.3L3.4 20.6l4.4-1.2a8.7 8.7 0 0 0 4.3 1.1h.1a8.7 8.7 0 0 0 0-17.3zm5.1 12.3c-.2.6-1.2 1.1-1.7 1.2-.4.1-.9.1-1.5-.1-.3-.1-.7-.2-1.3-.5-2.2-1-3.6-3.2-3.7-3.3-.1-.2-.9-1.2-.9-2.3s.6-1.6.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4.2.5.6 1.6.7 1.7.1.1.1.3 0 .4-.1.2-.2.3-.3.5l-.2.2c-.1.1-.2.2-.1.4.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.3.1.4-.1l.5-.6c.1-.2.3-.1.5-.1.2.1 1.3.6 1.5.7.2.1.3.2.4.3.1.2 0 .6-.2 1.2z"/></svg>
                         </span>
                     </a>
+                    <?php endif; ?>
                 </div>
             </footer>
         </div>

@@ -16,6 +16,7 @@ $error = flash('error');
     <link rel="stylesheet" href="<?= e(asset('css/app.css') . '?v=' . (is_file($setupCss) ? (string) filemtime($setupCss) : '1')) ?>">
     <?php $favicon = ROOT_PATH . '/public/assets/images/favicon.svg'; ?>
     <link rel="icon" href="<?= e(asset('images/favicon.svg') . '?v=' . (is_file($favicon) ? (string) filemtime($favicon) : '1')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/banners.css') . '?v=' . filemtime(ROOT_PATH . '/public/assets/css/banners.css')) ?>">
 </head>
 <body class="setup-body">
     <?php if ($success): ?><div class="flash flash-ok setup-flash"><?= e($success) ?></div><?php endif; ?>

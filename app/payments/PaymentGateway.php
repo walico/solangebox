@@ -11,8 +11,14 @@ interface PaymentGateway
 
 function payment_gateway(): PaymentGateway
 {
-    $provider = setting('payment_mode', config('payment.provider', 'sandbox'));
+    $provider = 'sandbox';
+    if (isset($GLOBALS['shop'])) {
+        $provider = (string) setting('payment_mode', config('payment.provider', 'sandbox'));
+    } else {
+        $provider = (string) config('payment.provider', 'sandbox');
+    }
     return match ($provider) {
+        'paychangu' => new PayChanguGateway(),
         default => new SandboxGateway(),
     };
 }

@@ -37,7 +37,7 @@
                         <td>
                             <form method="post" action="<?= e(url('admin/brands/' . $brand['id'] . '/delete')) ?>" onsubmit="return confirm('Delete this brand?');">
                                 <?= Csrf::field() ?>
-                                <button class="linkish" type="submit">Delete</button>
+                                <button class="table-icon-action is-delete" type="submit" aria-label="Delete" title="Delete"><?= admin_icon('delete') ?></button>
                             </form>
                         </td>
                     </tr>

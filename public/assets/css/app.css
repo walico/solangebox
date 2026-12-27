@@ -1492,7 +1492,7 @@ label > textarea { margin-top: 0.35rem; }
 .admin-body a { color: #161616; }
 .admin-body a:hover { color: #111; }
 .admin-body .btn {
-    border-radius: 8px;
+    border-radius: var(--ad-btn-radius, 8px);
     padding: 8px 14px;
     letter-spacing: 0;
     text-transform: none;
@@ -2492,6 +2492,18 @@ label > textarea { margin-top: 0.35rem; }
     display: grid;
     place-items: center;
 }
+.land-login-input {
+    width: 100%;
+    border: 1px solid #e6e6ea;
+    border-radius: 8px;
+    padding: 11px 12px;
+    font: inherit;
+    background: #fff;
+    outline: none;
+}
+.land-login-input:focus,
+.land-login-row:focus-within { border-color: #b9b9c6; }
+.land-login-optional { color: #8b8b98; font-weight: 400; }
 .land-login-form .platform-trial { margin-top: 10px; width: 100%; }
 .land-login-foot { margin: 16px 0 0; color: #5c5c6b; font-size: 0.92rem; }
 .platform-foot {
@@ -3285,4 +3297,25 @@ body.cart-open { overflow: hidden; }
 @media (max-height: 640px) {
     .setup-lead { margin-bottom: 8px; }
     .setup-form textarea { min-height: 44px; }
+}
+
+/* Numeric and stock columns */
+html body table th.num,
+html body table td.num,
+html body.admin-body table.data th.num,
+html body.admin-body table.data td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+html body table td.num {
+    white-space: nowrap;
+}
+html body table td.num input.stock-input {
+    display: inline-block;
+    margin-left: auto;
+    text-align: right;
+}
+html body table td.num .spark-line {
+    display: block;
+    margin-left: auto;
 }

@@ -7,4 +7,5 @@
         <input type="password" name="password" required autocomplete="current-password">
     </label>
     <button class="btn btn-gold" type="submit">Sign in</button>
+    <p class="muted" style="margin:0;font-size:0.85rem"><a href="<?= e(url('forgot')) ?>">Forgot password?</a></p>
 </form>

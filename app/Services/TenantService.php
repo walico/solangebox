@@ -28,6 +28,7 @@ final class TenantService
         $industry = trim((string) ($input['industry'] ?? ''));
         $country = trim((string) ($input['country'] ?? ''));
         $about = trim((string) ($input['about'] ?? ''));
+        $planSlug = strtolower(trim((string) ($input['plan'] ?? 'starter')));
         $currency = strtoupper(trim((string) ($input['currency'] ?? 'MWK')));
         if (!in_array($currency, ['MWK', 'USD', 'ZAR', 'GBP'], true)) {
             $currency = 'MWK';
@@ -68,6 +69,8 @@ final class TenantService
             $errors[] = 'Choose an admin username of up to 60 characters.';
         } elseif (!preg_match('/^[a-zA-Z0-9._@+-]+$/', $username)) {
             $errors[] = 'Use letters, numbers, and . _ @ + - in the username.';
+        } elseif (Shop::usernameTaken($username)) {
+            $errors[] = 'That username is already in use.';
         }
         if (strlen($password) < 8) {
             $errors[] = 'Use a password of at least 8 characters.';
@@ -91,14 +94,14 @@ final class TenantService
             $dbFile = $slug . '.sqlite';
         }
 
-        $planId = self::defaultPlanId($central);
+        $planId = self::planIdForSlug($central, $planSlug);
         $shopId = 0;
 
         try {
             $central->beginTransaction();
             $central->prepare(
-                'INSERT INTO shops (slug, name, theme, db_file, status, plan_id)
-                 VALUES (:slug, :name, :theme, :db_file, :status, :plan_id)'
+                'INSERT INTO shops (slug, name, theme, db_file, status, plan_id, billing_status)
+                 VALUES (:slug, :name, :theme, :db_file, :status, :plan_id, :billing_status)'
             )->execute([
                 'slug' => $slug,
                 'name' => $shopName,
@@ -106,6 +109,7 @@ final class TenantService
                 'db_file' => $dbFile,
                 'status' => 'active',
                 'plan_id' => $planId,
+                'billing_status' => 'trial',
             ]);
             $shopId = (int) $central->lastInsertId();
             $central->prepare(
@@ -139,6 +143,15 @@ final class TenantService
             @unlink(ROOT_PATH . '/storage/shops/' . $dbFile . '-wal');
             @unlink(ROOT_PATH . '/storage/shops/' . $dbFile . '-shm');
             throw new RuntimeException('Could not create the shop database. Check storage/shops permissions.', 0, $e);
+        }
+
+        BillingService::startTrial($shopId, $planId);
+        if ($email !== '') {
+            Mailer::send(
+                $email,
+                'Your ShopPane shop is ready',
+                "Welcome to ShopPane.\n\n{$shopName} is ready at {$host}.\nYour free trial lasts " . BillingService::trialDays() . " days.\nSign in: " . tenant_absolute_url($host, 'admin/login')
+            );
         }
 
         $shop = [
@@ -232,6 +245,19 @@ final class TenantService
         $stmt = $central->prepare('SELECT id FROM shop_domains WHERE host = :host LIMIT 1');
         $stmt->execute(['host' => $host]);
         return (bool) $stmt->fetch();
+    }
+
+    private static function planIdForSlug(PDO $central, string $slug): ?int
+    {
+        if ($slug !== '') {
+            $stmt = $central->prepare('SELECT id FROM plans WHERE slug = :slug AND is_active = 1 LIMIT 1');
+            $stmt->execute(['slug' => $slug]);
+            $id = $stmt->fetchColumn();
+            if ($id) {
+                return (int) $id;
+            }
+        }
+        return self::defaultPlanId($central);
     }
 
     private static function defaultPlanId(PDO $central): ?int

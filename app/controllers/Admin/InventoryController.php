@@ -8,31 +8,13 @@ final class AdminInventoryController
     {
         Auth::requirePermission('inventory.manage');
         $stock = $this->stockFilter((string) ($_GET['stock'] ?? ''));
-        $threshold = low_stock_threshold();
-        $filters = ['sort' => $stock !== '' ? 'stock' : 'name'];
-        if ($stock !== '') {
-            $filters['stock'] = $stock;
-            $filters['low_threshold'] = $threshold;
+        $query = 'admin/products?tab=stock';
+        if ($stock === 'low' || $stock === 'watch') {
+            $query .= '&stock=low';
+        } elseif ($stock === 'out') {
+            $query .= '&stock=out';
         }
-
-        $products = ProductService::catalog($filters);
-        foreach ($products as &$product) {
-            $product['variants'] = ProductService::variants((int) $product['id']);
-        }
-        unset($product);
-
-        layout('admin', 'admin/inventory/index', [
-            'title' => 'Inventory',
-            'products' => $products,
-            'stock' => $stock,
-            'threshold' => $threshold,
-            'counts' => [
-                'all' => ProductService::count(),
-                'low' => ProductService::count(['stock' => 'low', 'low_threshold' => $threshold]),
-                'out' => ProductService::count(['stock' => 'out']),
-                'watch' => ProductService::count(['stock' => 'watch', 'low_threshold' => $threshold]),
-            ],
-        ]);
+        redirect($query);
     }
 
     public function update(): void
@@ -43,8 +25,7 @@ final class AdminInventoryController
         $variantStocks = $_POST['variant_stock'] ?? [];
         ProductService::saveInventory(is_array($stocks) ? $stocks : [], is_array($variantStocks) ? $variantStocks : []);
         flash('success', 'Stock levels saved.');
-        $stock = $this->stockFilter((string) ($_POST['return_stock'] ?? ''));
-        redirect('admin/inventory' . ($stock !== '' ? '?stock=' . $stock : ''));
+        redirect('admin/products?tab=stock');
     }
 
     private function stockFilter(string $stock): string

@@ -1,0 +1,39 @@
+<?php
+
+declare(strict_types=1);
+
+// Copy this file to app/config.local.php and fill in live values.
+// config.local.php is gitignored.
+
+return [
+    'env' => 'production',
+    'platform' => [
+        'hosts' => ['yourdomain.com', 'www.yourdomain.com'],
+        'tenant_base_domain' => 'yourdomain.com',
+    ],
+    'payment' => [
+        'provider' => 'paychangu',
+    ],
+    'paychangu' => [
+        'public_key' => '',
+        'secret_key' => '',
+        'webhook_secret' => '',
+        'callback_url' => 'https://yourdomain.com/webhooks/paychangu/billing',
+        'mode' => 'live',
+    ],
+    'billing' => [
+        'provider' => 'paychangu',
+    ],
+    'mail' => [
+        'driver' => 'smtp',
+        'from' => 'noreply@yourdomain.com',
+        'from_name' => 'ShopPane',
+        'smtp' => [
+            'host' => 'smtp.yourdomain.com',
+            'port' => 587,
+            'username' => '',
+            'password' => '',
+            'encryption' => 'tls',
+        ],
+    ],
+];

@@ -60,6 +60,118 @@ final class Plan
         return (int) $stmt->fetchColumn();
     }
 
+    /** @return array{modules:list<string>, bullets:list<string>} */
+    public static function parseFeatures(?array $plan): array
+    {
+        $empty = ['modules' => [], 'bullets' => []];
+        if (!$plan) {
+            return $empty;
+        }
+        $raw = (string) ($plan['features_json'] ?? '');
+        if ($raw === '') {
+            $slug = (string) ($plan['slug'] ?? '');
+            return [
+                'modules' => Feature::defaultsForSlug($slug !== '' ? $slug : 'growth'),
+                'bullets' => [],
+            ];
+        }
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded)) {
+            return [
+                'modules' => Feature::defaultsForSlug((string) ($plan['slug'] ?? 'growth')),
+                'bullets' => array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', $raw) ?: []))),
+            ];
+        }
+        if (array_is_list($decoded)) {
+            $bullets = [];
+            foreach ($decoded as $item) {
+                $item = trim((string) $item);
+                if ($item !== '') {
+                    $bullets[] = $item;
+                }
+            }
+            return [
+                'modules' => Feature::defaultsForSlug((string) ($plan['slug'] ?? 'growth')),
+                'bullets' => $bullets,
+            ];
+        }
+        $bullets = [];
+        foreach (($decoded['bullets'] ?? []) as $item) {
+            $item = trim((string) $item);
+            if ($item !== '') {
+                $bullets[] = $item;
+            }
+        }
+        $modules = Feature::normalize($decoded['modules'] ?? []);
+        if ($modules === [] && !array_key_exists('modules', $decoded)) {
+            $modules = Feature::defaultsForSlug((string) ($plan['slug'] ?? 'growth'));
+        }
+        return ['modules' => $modules, 'bullets' => $bullets];
+    }
+
+    /** @return list<string> */
+    public static function features(?array $plan): array
+    {
+        return self::parseFeatures($plan)['bullets'];
+    }
+
+    /** @return list<string> */
+    public static function modules(?array $plan): array
+    {
+        return self::parseFeatures($plan)['modules'];
+    }
+
+    public static function encodeFeatures(array $modules, array $bullets): string
+    {
+        $cleanBullets = [];
+        foreach ($bullets as $item) {
+            $item = trim((string) $item);
+            if ($item !== '') {
+                $cleanBullets[] = $item;
+            }
+        }
+        return json_encode([
+            'modules' => Feature::normalize($modules),
+            'bullets' => $cleanBullets,
+        ], JSON_UNESCAPED_UNICODE) ?: '{"modules":[],"bullets":[]}';
+    }
+
+    public static function saveModules(int $id, array $modules): void
+    {
+        $plan = self::find($id);
+        if (!$plan) {
+            throw new InvalidArgumentException('Package not found.');
+        }
+        $parsed = self::parseFeatures($plan);
+        Shop::central()->prepare('UPDATE plans SET features_json = :json WHERE id = :id')->execute([
+            'json' => self::encodeFeatures($modules, $parsed['bullets']),
+            'id' => $id,
+        ]);
+    }
+
+    public static function lowestWithFeature(string $key): ?array
+    {
+        foreach (self::all(true) as $plan) {
+            if (in_array($key, self::modules($plan), true)) {
+                return $plan;
+            }
+        }
+        return null;
+    }
+
+    public static function archive(int $id): void
+    {
+        Shop::central()->prepare('UPDATE plans SET is_active = 0 WHERE id = :id')->execute(['id' => $id]);
+    }
+
+    public static function delete(int $id): void
+    {
+        if (self::shopCount($id) > 0) {
+            throw new InvalidArgumentException('Move shops off this package before deleting it.');
+        }
+        Shop::central()->prepare('DELETE FROM plans WHERE id = :id')->execute(['id' => $id]);
+    }
+
     public static function uniqueSlug(string $slug, ?int $ignoreId = null): string
     {
         $base = slugify($slug);

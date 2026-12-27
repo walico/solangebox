@@ -41,8 +41,12 @@ $prevPts = $toPoints($previous);
         <?php endfor; ?>
         <path d="<?= e($pathFor($prevPts)) ?>" fill="none" stroke="#3ecf8e" stroke-width="2.4" />
         <path d="<?= e($pathFor($curPts)) ?>" fill="none" stroke="#7b7ff6" stroke-width="2.4" />
-        <?php foreach ($curPts as $pt): ?>
-            <circle cx="<?= $pt[0] ?>" cy="<?= $pt[1] ?>" r="4" fill="#7b7ff6" data-point="<?= e($pt[2]['label'] . ': ' . $pt[2]['value']) ?>"></circle>
+        <?php foreach ($curPts as $i => $pt): ?>
+            <circle cx="<?= $pt[0] ?>" cy="<?= $pt[1] ?>" r="4" fill="#7b7ff6" data-point="<?= e($pt[2]['label'] . ': ' . $pt[2]['value']) ?>" data-chart-tip="<?= e(json_encode([
+                'value' => money((int) $pt[2]['value']),
+                'label' => (string) $pt[2]['label'],
+                'details' => isset($previous[$i]) ? ['Previous: ' . money((int) $previous[$i]['value'])] : [],
+            ])) ?>"></circle>
         <?php endforeach; ?>
         <?php foreach ($current as $i => $row): ?>
             <?php if ($i % max(1, (int) floor(count($current) / 6)) === 0): ?>

@@ -1,0 +1,292 @@
+html body.admin-body .today-page {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+}
+html body.admin-body .today-page > * { min-width: 0; }
+
+html body.admin-body .today-page .today-main {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: 14px;
+    align-items: stretch;
+}
+html body.admin-body .today-page .today-main > * {
+    grid-column: auto;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: 16px;
+}
+html body.admin-body .today-page .today-main .dash-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 14px;
+}
+html body.admin-body .today-page .today-main .dash-card-head h2 {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 600;
+}
+html body.admin-body .today-page .today-main .dash-card-head p {
+    margin: 3px 0 0;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.today-chart-toggle {
+    display: inline-flex;
+    flex: none;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--ad-wash-3, #efefef);
+}
+html body.admin-body .today-chart-toggle button {
+    margin: 0;
+    padding: 4px 9px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ad-muted);
+    box-shadow: none;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1.4;
+    cursor: pointer;
+}
+html body.admin-body .today-chart-toggle button[aria-pressed="true"] {
+    background: var(--ad-card, #fff);
+    color: var(--ad-ink);
+}
+
+html body.admin-body .today-chart {
+    --today-axis-width: 78px;
+}
+.today-hour-panel { flex: 1; display: flex; min-width: 0; }
+.today-hour-panel[hidden] { display: none; }
+.today-hour-plot { position: relative; flex: 1; display: flex; min-width: 0; padding-top: 10px; }
+.today-hour-axis {
+    position: absolute;
+    top: 10px;
+    right: 0;
+    left: 0;
+    bottom: 26px;
+    pointer-events: none;
+}
+.today-hour-tick {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    height: 0;
+}
+.today-hour-tick span {
+    flex: none;
+    width: var(--today-axis-width);
+    padding-right: 8px;
+    box-sizing: border-box;
+    color: var(--ad-muted);
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+}
+.today-hour-tick i {
+    flex: 1;
+    border-top: 1px dashed var(--ad-line, #e5e5e5);
+}
+html body.admin-body .today-chart .hour-chart {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(var(--hour-count, 13), minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 6px;
+    width: calc(100% - var(--today-axis-width));
+    margin-left: var(--today-axis-width);
+    min-height: 280px;
+    padding: 0;
+    align-items: stretch;
+}
+html body.admin-body .today-chart .hour-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    min-width: 0;
+    height: 100%;
+}
+html body.admin-body .today-chart .hour-bars {
+    position: relative;
+    display: block;
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+}
+html body.admin-body .today-chart .hour-bars i {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    min-height: 0;
+    border-radius: 3px 3px 0 0;
+}
+html body.admin-body .today-chart .hour-bars .is-yesterday {
+    width: 86%;
+    max-width: 36px;
+    background: var(--ad-wash-3, #e6e4df);
+}
+html body.admin-body .today-chart .hour-bars .is-today {
+    width: 65%;
+    max-width: 27px;
+    background: var(--ad-highlight);
+}
+html body.admin-body .today-chart .hour-col > span {
+    flex: none;
+    height: 26px;
+    padding-top: 10px;
+    box-sizing: border-box;
+    color: var(--ad-muted);
+    font-size: 10px;
+    line-height: 16px;
+    white-space: nowrap;
+}
+html body.admin-body .today-chart .chart-legend {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    color: var(--ad-muted);
+    font-size: 10px;
+}
+html body.admin-body .today-chart .chart-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+html body.admin-body .today-chart .chart-legend i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+html body.admin-body .today-chart .chart-legend .is-today { background: var(--ad-highlight); }
+html body.admin-body .today-chart .chart-legend .is-yesterday { background: var(--ad-wash-3, #e6e4df); }
+
+html body.admin-body .till-card .till-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: none;
+    font-size: 11px;
+    font-weight: 500;
+}
+html body.admin-body .till-card .till-pill::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+}
+html body.admin-body .till-card .till-expected {
+    margin: 0 0 10px;
+    padding: 12px;
+    border-radius: 10px;
+}
+html body.admin-body .till-card .till-expected span { font-size: 11px; }
+html body.admin-body .till-card .till-expected strong {
+    margin-top: 3px;
+    font-size: 26px;
+    line-height: 1.2;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+html body.admin-body .till-card .till-lines { margin: 0 0 14px; }
+html body.admin-body .till-card .till-lines div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+html body.admin-body .till-card .till-lines dd {
+    margin: 0;
+    text-align: right;
+    font-weight: 500;
+}
+html body.admin-body .till-card .till-lines dd.is-up { color: #2f8f62; }
+html body.admin-body .till-card .till-lines dd.is-down { color: #c4514a; }
+html body.admin-body .till-card .till-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+html body.admin-body .till-card .till-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 6px 11px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+html body.admin-body .till-card .till-actions .btn svg { width: 13px; height: 13px; }
+html body.admin-body .till-card .till-actions .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+}
+.today-parked {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--ad-line, #e5e5e5);
+}
+.today-parked h3 {
+    margin: 0 0 10px;
+    color: var(--ad-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+.today-parked p { margin: 0; font-size: 12px; }
+.today-parked ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+html body.admin-body .today-parked li a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ad-ink);
+    font-size: 12px;
+    text-decoration: none;
+}
+.today-parked li svg { flex: none; width: 13px; height: 13px; color: var(--ad-muted); }
+.today-parked li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-parked li b { flex: none; text-align: right; font-weight: 600; }
+
+html[data-theme="dark"] body.admin-body .today-chart .hour-bars .is-yesterday,
+html[data-theme="dark"] body.admin-body .today-chart .chart-legend .is-yesterday {
+    background: var(--td-line, #3f4148);
+}
+html[data-theme="dark"][data-theme-pref="monochrome"] body.admin-body .today-chart .hour-bars .is-today,
+html[data-theme="dark"][data-theme-pref="monochrome"] body.admin-body .today-chart .chart-legend .is-today {
+    background: #e4e4e7;
+}
+html[data-theme="dark"] body.admin-body .till-card .till-lines dd.is-up { color: #6fd39f; }
+html[data-theme="dark"] body.admin-body .till-card .till-lines dd.is-down { color: #ee9b91; }
+
+@media (max-width: 1100px) {
+    html body.admin-body .today-page .today-main {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 600px) {
+    html body.admin-body .today-chart { --today-axis-width: 66px; }
+    html body.admin-body .today-chart .hour-chart { gap: 2px; min-height: 220px; }
+    html body.admin-body .today-chart .hour-col > span { font-size: 9px; }
+    html body.admin-body .today-page .today-main .dash-card-head { flex-wrap: wrap; }
+}

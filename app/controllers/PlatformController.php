@@ -17,6 +17,10 @@ final class PlatformController
 
     public function showLogin(): void
     {
+        if (SuperAuth::check()) {
+            redirect('superadmin');
+        }
+
         layout('platform', 'platform/login', [
             'title' => 'Log in',
             'platform_name' => (string) config('platform.name', 'ShopPane'),
@@ -24,52 +28,94 @@ final class PlatformController
         ]);
     }
 
+    /**
+     * Unified username + password login:
+     * - Checks superadmin_users first -> redirects to /superadmin.
+     * - Otherwise finds the matching shop admin across active shops and hands off to that shop's host.
+     */
     public function login(): void
     {
         Csrf::verify();
 
-        $raw = trim((string) ($_POST['shop'] ?? ''));
-        remember_old(['shop' => $raw]);
+        $username = trim((string) ($_POST['username'] ?? ''));
+        $password = (string) ($_POST['password'] ?? '');
+        remember_old(['username' => $username]);
 
-        $shop = $this->findShop($raw);
-        if ($shop === null) {
-            flash('error', 'We could not find that shop. Check the web address and try again.');
+        if ($username === '' || $password === '') {
+            flash('error', 'Enter your username and password.');
             redirect('login');
         }
 
+        if (LoginRateLimiter::tooMany('platform', $username)) {
+            flash('error', LoginRateLimiter::message());
+            redirect('login');
+        }
+
+        if (SuperAuth::attempt($username, $password)) {
+            LoginRateLimiter::hit('platform', $username, true);
+            AuditLog::record('login.success', 'superadmin', SuperAuth::id(), $username);
+            clear_old();
+            flash('success', 'Welcome back.');
+            redirect('superadmin');
+        }
+
+        $match = $this->findShopAdmin($username, $password);
+        if ($match === null) {
+            LoginRateLimiter::hit('platform', $username, false);
+            flash('error', 'Those details did not match.');
+            redirect('login');
+        }
+
+        LoginRateLimiter::hit('platform', $username, true);
+
         clear_old();
-        header('Location: ' . tenant_absolute_url((string) $shop['host'], 'admin/login'), true, 302);
+        $token = HandoffService::issue($match['shop_id'], $match['admin_id']);
+        header(
+            'Location: ' . tenant_absolute_url($match['host'], 'admin/handoff?token=' . $token),
+            true,
+            302
+        );
         exit;
     }
 
-    /** @return array{slug:string, host:string}|null */
-    private function findShop(string $input): ?array
+    /** @return array{shop_id:int, admin_id:int, host:string}|null */
+    private function findShopAdmin(string $username, string $password): ?array
     {
-        $value = strtolower(trim($input));
-        $value = preg_replace('#^https?://#', '', $value) ?? $value;
-        $value = explode('/', $value)[0];
-        $value = preg_replace('/:\d+$/', '', $value) ?? $value;
-
-        $base = strtolower(trim((string) config('platform.tenant_base_domain', 'localhost')));
-        if ($base !== '' && str_ends_with($value, '.' . $base)) {
-            $value = substr($value, 0, -strlen('.' . $base));
-        }
-
-        $slug = TenantService::normalizeSlug($value);
-        if ($slug === '') {
-            return null;
-        }
-
-        $stmt = Shop::central()->prepare(
-            'SELECT s.slug, d.host
+        $shops = Shop::central()->query(
+            "SELECT s.id, s.db_file, d.host
              FROM shops s
              JOIN shop_domains d ON d.shop_id = s.id
-             WHERE s.slug = :slug AND s.status = :status
-             LIMIT 1'
-        );
-        $stmt->execute(['slug' => $slug, 'status' => 'active']);
-        $shop = $stmt->fetch();
+             WHERE s.status = 'active'
+             ORDER BY s.id ASC"
+        )->fetchAll();
 
-        return $shop ?: null;
+        $needle = strtolower($username);
+        foreach ($shops as $shop) {
+            $pdo = Shop::openDatabaseFile((string) $shop['db_file']);
+            if ($pdo === null) {
+                continue;
+            }
+            $stmt = $pdo->prepare(
+                'SELECT id, password_hash, is_active, login_enabled FROM admin_users WHERE LOWER(username) = :u LIMIT 1'
+            );
+            $stmt->execute(['u' => $needle]);
+            $user = $stmt->fetch();
+            if (!$user) {
+                continue;
+            }
+            if ((int) ($user['is_active'] ?? 1) !== 1 || (int) ($user['login_enabled'] ?? 1) !== 1) {
+                return null;
+            }
+            if (!password_verify($password, (string) $user['password_hash'])) {
+                return null;
+            }
+            return [
+                'shop_id' => (int) $shop['id'],
+                'admin_id' => (int) $user['id'],
+                'host' => (string) $shop['host'],
+            ];
+        }
+
+        return null;
     }
 }

@@ -94,7 +94,10 @@ final class PublicApi
         }
         $settings['colours'] = [
             'primary' => (string) setting('primary_color', ''),
+            'secondary' => (string) setting('secondary_color', ''),
             'accent' => (string) setting('accent_color', ''),
+            'background' => (string) setting('background_color', ''),
+            'surface' => (string) setting('surface_color', ''),
         ];
         $settings['addons'] = Shop::enabledAddons();
         json_response(['settings' => $settings]);
@@ -182,6 +185,7 @@ final class PublicApi
             'address' => trim((string) ($body['address'] ?? '')),
             'city' => trim((string) ($body['city'] ?? '')),
             'notes' => trim((string) ($body['notes'] ?? '')),
+            'shipping_zone_id' => (int) ($body['shipping_zone_id'] ?? 0),
         ];
         $errors = [];
         if ($customer['name'] === '') {
@@ -205,7 +209,9 @@ final class PublicApi
         }
 
         try {
-            $order = OrderService::place($customer, $items);
+            $order = OrderService::place($customer, $items, [
+                'shipping_zone_id' => (int) ($customer['shipping_zone_id'] ?? 0),
+            ]);
         } catch (RuntimeException $e) {
             json_response(['error' => $e->getMessage()], 422);
         }

@@ -25,6 +25,19 @@
             <label>City
                 <input type="text" name="city" value="<?= e(old('city')) ?>">
             </label>
+            <?php if (!empty($zones)): ?>
+                <label>Delivery zone
+                    <select name="shipping_zone_id" required>
+                        <option value="">Choose a zone</option>
+                        <?php foreach ($zones as $zone): ?>
+                            <option value="<?= (int) $zone['id'] ?>" <?= (string) old('shipping_zone_id') === (string) $zone['id'] ? 'selected' : '' ?>>
+                                <?= e($zone['name']) ?> · <?= e(money($zone['fee'])) ?>
+                                <?php if (!empty($zone['eta_days'])): ?> · <?= (int) $zone['eta_days'] ?> day<?= (int) $zone['eta_days'] === 1 ? '' : 's' ?><?php endif; ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </label>
+            <?php endif; ?>
             <label>Notes
                 <textarea name="notes" rows="2"><?= e(old('notes')) ?></textarea>
             </label>

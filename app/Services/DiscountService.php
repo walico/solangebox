@@ -146,6 +146,30 @@ final class DiscountService
         return $product;
     }
 
+    public static function usageCount(array $discount): int
+    {
+        $from = (string) ($discount['starts_at'] ?: '1970-01-01 00:00:00');
+        $to = (string) ($discount['ends_at'] ?: date('Y-m-d H:i:s'));
+        $scope = (string) ($discount['scope'] ?? 'all');
+        $sql = "SELECT COUNT(DISTINCT o.id)
+                FROM orders o
+                JOIN order_items oi ON oi.order_id = o.id
+                LEFT JOIN products p ON p.id = oi.product_id
+                WHERE o.payment_status = 'paid'
+                  AND o.created_at >= :from AND o.created_at <= :to";
+        $params = ['from' => $from, 'to' => $to];
+        if ($scope === 'product') {
+            $sql .= ' AND oi.product_id = :scope_id';
+            $params['scope_id'] = (int) ($discount['scope_id'] ?? 0);
+        } elseif ($scope === 'category') {
+            $sql .= ' AND p.category_id = :scope_id';
+            $params['scope_id'] = (int) ($discount['scope_id'] ?? 0);
+        }
+        $stmt = db()->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+
     public static function endingSoon(int $hours = 24): array
     {
         $now = date('Y-m-d H:i:s');

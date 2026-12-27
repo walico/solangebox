@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-return [
+$config = [
     'app_name' => 'ShopPane',
+    'env' => 'local',
     'timezone' => 'Africa/Blantyre',
     'currency' => 'MWK',
     'currency_symbol' => 'MK',
@@ -22,6 +23,34 @@ return [
     'payment' => [
         'provider' => 'sandbox',
     ],
+    'paychangu' => [
+        'public_key' => '',
+        'secret_key' => '',
+        'webhook_secret' => '',
+        'callback_url' => '',
+        'mode' => 'test',
+    ],
+    'billing' => [
+        'trial_days' => 14,
+        'grace_days' => 7,
+        'provider' => 'sandbox',
+    ],
+    'mail' => [
+        'driver' => 'log',
+        'from' => 'noreply@shoppane.local',
+        'from_name' => 'ShopPane',
+        'smtp' => [
+            'host' => '',
+            'port' => 587,
+            'username' => '',
+            'password' => '',
+            'encryption' => 'tls',
+        ],
+    ],
+    'security' => [
+        'login_max_attempts' => 8,
+        'login_window_minutes' => 15,
+    ],
     'upload' => [
         'max_bytes' => 4 * 1024 * 1024,
         'mimes' => [
@@ -32,3 +61,13 @@ return [
         ],
     ],
 ];
+
+$local = __DIR__ . '/config.local.php';
+if (is_file($local)) {
+    $override = require $local;
+    if (is_array($override)) {
+        $config = array_replace_recursive($config, $override);
+    }
+}
+
+return $config;

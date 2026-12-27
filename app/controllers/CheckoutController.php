@@ -21,6 +21,7 @@ final class CheckoutController
             'title' => 'Checkout',
             'items' => $cart['items'],
             'total' => $cart['total'],
+            'zones' => feature('shipping') ? ShippingService::zones(true) : [],
         ]);
     }
 
@@ -41,6 +42,7 @@ final class CheckoutController
             'address' => trim((string) ($_POST['address'] ?? '')),
             'city' => trim((string) ($_POST['city'] ?? '')),
             'notes' => trim((string) ($_POST['notes'] ?? '')),
+            'shipping_zone_id' => (int) ($_POST['shipping_zone_id'] ?? 0),
         ];
 
         $errors = [];
@@ -52,6 +54,9 @@ final class CheckoutController
         }
         if ($customer['address'] === '') {
             $errors[] = 'Delivery address is required.';
+        }
+        if (feature('shipping') && ShippingService::zones(true) && (int) $customer['shipping_zone_id'] < 1) {
+            $errors[] = 'Choose a delivery zone.';
         }
         if ($customer['email'] !== '' && !filter_var($customer['email'], FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Please enter a valid email address.';
@@ -115,6 +120,23 @@ final class CheckoutController
             flash('error', (string) ($result['data']['error'] ?? 'Payment was not completed. You can try again from this page.'));
         }
         redirect('order/' . ($order['token'] ?? ''));
+    }
+
+    public function paychanguReturn(): void
+    {
+        try {
+            $result = payment_gateway()->handleReturn();
+            $order = $result['order'] ?? [];
+            if (!empty($result['ok'])) {
+                flash('success', 'Payment received. Thank you.');
+            } else {
+                flash('error', 'Payment was not completed. You can try again from this page.');
+            }
+            redirect('order/' . ($order['token'] ?? ''));
+        } catch (Throwable $e) {
+            flash('error', $e->getMessage());
+            redirect('cart');
+        }
     }
 
     public function confirmation(string $token): void

@@ -6,6 +6,11 @@
     <label>Email
         <input type="email" name="email" value="<?= e($user['email'] ?? '') ?>">
     </label>
+    <?php if (SuperAuth::role() === 'owner'): ?>
+        <label>Active shop target
+            <input type="number" name="shop_target" min="1" value="<?= e((string) ($shop_target ?? 20)) ?>">
+        </label>
+    <?php endif; ?>
     <h2>Password</h2>
     <label>Current password
         <input type="password" name="current_password" autocomplete="current-password">

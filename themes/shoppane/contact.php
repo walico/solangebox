@@ -52,14 +52,18 @@
                 </label>
                 <div class="buy-actions">
                     <button class="btn btn-gold" type="submit">Send message</button>
+                    <?php if (shop_addon_enabled('whatsapp')): ?>
                     <a class="btn btn-ghost" href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">WhatsApp your list</a>
+                    <?php endif; ?>
                 </div>
             </form>
         </div>
         <aside class="contact-aside">
             <article class="contact-card">
                 <h3>Order</h3>
+                <?php if (shop_addon_enabled('whatsapp')): ?>
                 <p><a href="<?= e(whatsapp_url('Hello Kaleki, here is my list: ')) ?>">WhatsApp <?= e(whatsapp_number()) ?></a></p>
+                <?php endif; ?>
                 <p class="muted">Send the scent names and sizes. We confirm what is on the shelf.</p>
             </article>
             <article class="contact-card">

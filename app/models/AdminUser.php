@@ -29,7 +29,7 @@ final class AdminUser
 
     public static function countActive(): int
     {
-        return (int) db()->query('SELECT COUNT(*) FROM admin_users WHERE is_active = 1')->fetchColumn();
+        return (int) db()->query('SELECT COUNT(*) FROM admin_users WHERE is_active = 1 AND login_enabled = 1')->fetchColumn();
     }
 
     public static function countOwners(): int
@@ -86,5 +86,13 @@ final class AdminUser
     public static function delete(int $id): void
     {
         db()->prepare('DELETE FROM admin_users WHERE id = :id')->execute(['id' => $id]);
+    }
+
+    public static function internalUsername(): string
+    {
+        do {
+            $username = 'employee-' . bin2hex(random_bytes(8));
+        } while (Shop::usernameTaken($username));
+        return $username;
     }
 }

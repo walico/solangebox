@@ -34,7 +34,7 @@
             </div>
             <table class="data">
                 <thead>
-                    <tr><th>Shop</th><th>Domain</th><th>Plan</th><th>Seats</th><th>Status</th><th></th></tr>
+                    <tr><th>Shop</th><th>Domain</th><th>Plan</th><th class="num">Seats</th><th>Status</th><th></th></tr>
                 </thead>
                 <tbody>
                     <?php foreach ($dash['top_shops'] as $shop): ?>
@@ -42,7 +42,7 @@
                             <td><?= e($shop['name']) ?></td>
                             <td><?= e($shop['host'] ?? '—') ?></td>
                             <td><?= e($shop['plan_name'] ?? '—') ?></td>
-                            <td><?= (int) $shop['user_count'] ?> / <?= ((int) ($shop['max_users'] ?? 0) < 0) ? '∞' : (int) ($shop['max_users'] ?? 0) ?></td>
+                            <td class="num"><?= (int) $shop['user_count'] ?> / <?= ((int) ($shop['max_users'] ?? 0) < 0) ? '∞' : (int) ($shop['max_users'] ?? 0) ?></td>
                             <td><span class="badge badge-<?= e($shop['status']) ?>"><?= e($shop['status']) ?></span></td>
                             <td><a href="<?= e(url('superadmin/shops/' . $shop['id'])) ?>">Open</a></td>
                         </tr>

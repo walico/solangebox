@@ -21,8 +21,10 @@ $kicker = $authMode === 'signup' ? 'Create a shop' : 'Admin';
     <?php $adminCss = ROOT_PATH . '/public/assets/css/admin.css'; ?>
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/admin.css') . '?v=' . (is_file($adminCss) ? (string) filemtime($adminCss) : '1')) ?>">
+    <?php if (!is_platform()): ?><?php ThemeService::renderHead(true); ?><?php endif; ?>
     <?php $favicon = ROOT_PATH . '/public/assets/images/favicon.svg'; ?>
     <link rel="icon" href="<?= e(asset('images/favicon.svg') . '?v=' . (is_file($favicon) ? (string) filemtime($favicon) : '1')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('css/banners.css') . '?v=' . filemtime(ROOT_PATH . '/public/assets/css/banners.css')) ?>">
 </head>
 <body class="auth-body">
     <div class="auth-card">

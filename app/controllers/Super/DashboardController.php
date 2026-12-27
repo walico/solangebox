@@ -6,7 +6,7 @@ final class SuperDashboardController
 {
     public function index(): void
     {
-        SuperAuth::requireLogin();
+        SuperAuth::requireArea('dashboard');
         layout('superadmin', 'superadmin/dashboard', [
             'title' => 'Dashboard',
             'dash' => PlatformReportService::dashboard(),
@@ -15,10 +15,10 @@ final class SuperDashboardController
 
     public function analytics(): void
     {
-        SuperAuth::requireLogin();
-        layout('superadmin', 'superadmin/dashboard', [
+        SuperAuth::requireArea('analytics');
+        layout('superadmin', 'superadmin/analytics', [
             'title' => 'Analytics',
-            'dash' => PlatformReportService::dashboard(),
+            'analytics' => PlatformReportService::analytics(),
         ]);
     }
 }

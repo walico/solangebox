@@ -19,7 +19,7 @@ final class StoreController
             'hero' => true,
             'categories' => $data['categories'] ?? [],
             'products' => $data['products'] ?? [],
-            'posts' => array_slice($this->blogPosts(), 0, 2),
+            'posts' => shop_addon_enabled('blog') ? array_slice($this->blogPosts(), 0, 2) : [],
         ]);
     }
 
@@ -46,6 +46,7 @@ final class StoreController
 
     public function blog(): void
     {
+        $this->requireBlog();
         layout('store', 'store/blog', [
             'title' => 'Blog',
             'posts' => $this->blogPosts(),
@@ -54,6 +55,7 @@ final class StoreController
 
     public function blogPost(string $slug): void
     {
+        $this->requireBlog();
         $post = null;
         foreach ($this->blogPosts() as $item) {
             if ($item['slug'] === $slug) {
@@ -230,5 +232,15 @@ final class StoreController
                 4
             ),
         ]);
+    }
+
+    private function requireBlog(): void
+    {
+        if (shop_addon_enabled('blog')) {
+            return;
+        }
+        http_response_code(404);
+        layout('store', 'store/404', ['title' => 'Page not found']);
+        exit;
     }
 }

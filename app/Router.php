@@ -39,7 +39,9 @@ final class Router
             }
             if (preg_match($route['pattern'], $path, $matches)) {
                 $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
+                UndoService::begin($method, $path);
                 $this->invoke($route['handler'], $params);
+                UndoService::finish();
                 return;
             }
         }

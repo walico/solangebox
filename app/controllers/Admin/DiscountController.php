@@ -7,22 +7,47 @@ final class AdminDiscountController
     public function index(): void
     {
         Auth::requirePermission('discounts.manage');
-        $tab = (string) ($_GET['tab'] ?? 'all');
+        if (!Auth::requireFeature('discounts')) {
+            return;
+        }
+        if (current_path() !== '/admin/pos') {
+            $filter = (string) ($_GET['tab'] ?? 'all');
+            redirect('admin/pos?tab=discounts' . ($filter !== 'all' ? '&filter=' . urlencode($filter) : ''));
+        }
+        $tab = (string) ($_GET['filter'] ?? 'all');
         if (!in_array($tab, ['all', 'active', 'scheduled', 'flash', 'expired'], true)) {
             $tab = 'all';
         }
+        $all = DiscountService::all();
+        $counts = ['all' => count($all), 'active' => 0, 'scheduled' => 0, 'flash' => 0, 'expired' => 0];
+        foreach ($all as $row) {
+            $counts[DiscountService::state($row)]++;
+        }
+        $discounts = DiscountService::all($tab === 'all' ? null : $tab);
+        foreach ($discounts as &$discount) {
+            $discount['usage_count'] = DiscountService::usageCount($discount);
+        }
+        unset($discount);
         layout('admin', 'admin/discounts/index', [
-            'title' => 'Discounts',
+            'title' => 'Register',
+            'hide_page_title' => true,
             'tab' => $tab,
-            'discounts' => DiscountService::all($tab === 'all' ? null : $tab),
+            'counts' => $counts,
+            'discounts' => $discounts,
+            'categories' => db()->query('SELECT id, name FROM categories')->fetchAll(PDO::FETCH_KEY_PAIR),
+            'products' => db()->query('SELECT id, name FROM products')->fetchAll(PDO::FETCH_KEY_PAIR),
         ]);
     }
 
     public function create(): void
     {
         Auth::requirePermission('discounts.manage');
+        if (!Auth::requireFeature('discounts')) {
+            return;
+        }
         layout('admin', 'admin/discounts/form', [
             'title' => 'Add discount',
+            'hide_page_title' => true,
             'discount' => null,
             'categories' => ProductService::categories(),
             'products' => ProductService::catalog(['sort' => 'name']),
@@ -32,11 +57,14 @@ final class AdminDiscountController
     public function store(): void
     {
         Auth::requirePermission('discounts.manage');
+        if (!Auth::requireFeature('discounts')) {
+            return;
+        }
         Csrf::verify();
         try {
             DiscountService::save(null, $this->payload());
             flash('success', 'Discount added.');
-            redirect('admin/discounts');
+            redirect('admin/pos?tab=discounts');
         } catch (Throwable $e) {
             flash('error', $e->getMessage());
             redirect('admin/discounts/new');
@@ -46,12 +74,16 @@ final class AdminDiscountController
     public function edit(string $id): void
     {
         Auth::requirePermission('discounts.manage');
+        if (!Auth::requireFeature('discounts')) {
+            return;
+        }
         $discount = DiscountService::find((int) $id);
         if (!$discount) {
-            redirect('admin/discounts');
+            redirect('admin/pos?tab=discounts');
         }
         layout('admin', 'admin/discounts/form', [
             'title' => 'Edit discount',
+            'hide_page_title' => true,
             'discount' => $discount,
             'categories' => ProductService::categories(),
             'products' => ProductService::catalog(['sort' => 'name']),
@@ -61,22 +93,33 @@ final class AdminDiscountController
     public function update(string $id): void
     {
         Auth::requirePermission('discounts.manage');
+        if (!Auth::requireFeature('discounts')) {
+            return;
+        }
         Csrf::verify();
         if (!DiscountService::find((int) $id)) {
-            redirect('admin/discounts');
+            redirect('admin/pos?tab=discounts');
         }
-        DiscountService::save((int) $id, $this->payload());
-        flash('success', 'Discount saved.');
-        redirect('admin/discounts');
+        try {
+            DiscountService::save((int) $id, $this->payload());
+            flash('success', 'Discount saved.');
+        } catch (Throwable $e) {
+            flash('error', $e->getMessage());
+            redirect('admin/discounts/' . (int) $id);
+        }
+        redirect('admin/pos?tab=discounts');
     }
 
     public function destroy(string $id): void
     {
         Auth::requirePermission('discounts.manage');
+        if (!Auth::requireFeature('discounts')) {
+            return;
+        }
         Csrf::verify();
         DiscountService::delete((int) $id);
         flash('success', 'Discount deleted.');
-        redirect('admin/discounts');
+        redirect('admin/pos?tab=discounts');
     }
 
     private function payload(): array

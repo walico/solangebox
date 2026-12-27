@@ -17,7 +17,7 @@
     </div>
     <table class="data">
         <thead>
-            <tr><th>Product</th><th>Status</th><th>Stock</th></tr>
+            <tr><th>Product</th><th>Status</th><th class="num">Stock</th></tr>
         </thead>
         <tbody>
             <?php if (!$products): ?>
@@ -40,7 +40,7 @@
                         <?php endif; ?>
                     </td>
                     <td><?= e($product['status']) ?></td>
-                    <td>
+                    <td class="num">
                         <?php if ($product['variants']): ?>
                             <strong class="<?= e(stock_class((int) $product['stock'])) ?>"><?= (int) $product['stock'] ?></strong>
                             <span class="muted">total</span>

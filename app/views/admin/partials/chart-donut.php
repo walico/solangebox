@@ -25,7 +25,8 @@ $offset = 0;
                     stroke-width="16"
                     stroke-dasharray="<?= e($dash) ?>"
                     stroke-dashoffset="<?= e((string) (-$offset)) ?>"
-                    transform="rotate(-90 80 80)"></circle>
+                    transform="rotate(-90 80 80)"
+                    data-chart-tip="<?= e(json_encode(['value' => money((int) $slice['amount']), 'label' => (string) $slice['name'], 'details' => [($slice['pct'] ?? 0) . '%']])) ?>"></circle>
                 <?php $offset += $len; ?>
             <?php endforeach; ?>
             <text x="80" y="76" text-anchor="middle" font-size="12" fill="#8b8fa3">Total</text>
